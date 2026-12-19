@@ -7,7 +7,8 @@ import { PageView } from "@/components/page-view"
 type Props = { params: Promise<{ slug: string[] }> }
 export const dynamicParams = false
 export function generateStaticParams() {
-  return Object.keys(pages).map(path => ({ slug: path.split("/") }))
+  // /team has its own page (src/app/team) that shows the live roster
+  return Object.keys(pages).filter(k => k !== "team").map(path => ({ slug: path.split("/") }))
 }
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const key = (await params).slug.join("/")

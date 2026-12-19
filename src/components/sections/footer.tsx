@@ -25,7 +25,8 @@ export function Footer() {
           </div>
         </div>
         <div className="mt-12 flex flex-col gap-2 border-t border-border pt-7 text-xs text-muted-foreground md:flex-row md:justify-between">
-          <span>{f.copyright}</span><span>{f.disclaimer}</span>
+          <span>{f.copyright}</span>
+          <span className="flex flex-wrap items-center gap-x-4 gap-y-1">{f.disclaimer}<Link href="/admin" className="flex min-h-6 items-center transition-colors hover:text-brand">Admin</Link></span>
         </div>
       </div>
     </footer>
