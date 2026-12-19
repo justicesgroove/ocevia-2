@@ -132,10 +132,6 @@ export function WorkspacesApp({ account, discordStatus }: { account: Account; di
           </div>
         </section>
       </main>
-
-      <Link href="/contact" className="fixed bottom-5 right-5 z-30 flex h-12 items-center gap-2.5 rounded-full border bg-surface/90 pl-3.5 pr-5 text-sm font-medium shadow-[0_10px_40px_-10px_rgba(0,0,0,.8)] backdrop-blur transition-colors hover:border-brand/40">
-        <span className="grid size-7 place-items-center rounded-lg bg-primary"><LifeBuoy aria-hidden className="size-4 text-brand" /></span>Chat with Support
-      </Link>
     </div>
   )
 }
