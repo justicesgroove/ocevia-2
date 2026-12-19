@@ -7,11 +7,11 @@ export const teams: { id: TeamId; label: string; description: string }[] = [
 ]
 
 export const badges: { id: string; label: string; icon: string; tone: string }[] = [
-  { id: "DT", label: "Directory Team", icon: "crown", tone: "#ffa1a1" },
-  { id: "C", label: "Contractor", icon: "code", tone: "#ffa78e" },
-  { id: "MT", label: "Management Team", icon: "briefcase", tone: "#b69cff" },
-  { id: "M", label: "Moderation", icon: "shield", tone: "#7fecff" },
-  { id: "S", label: "Support", icon: "lifebuoy", tone: "#b2ff9f" },
+  { id: "DT", label: "Directory Team", icon: "crown", tone: "#a1bcff" },
+  { id: "C", label: "Contractor", icon: "code", tone: "#ff8e8e" },
+  { id: "MT", label: "Management Team", icon: "briefcase", tone: "#ffbb9c" },
+  { id: "M", label: "Moderation", icon: "shield", tone: "#c87fff" },
+  { id: "S", label: "Support", icon: "lifebuoy", tone: "#a4ff9f" },
   { id: "P", label: "Affiliate Representative", icon: "handshake", tone: "#c8a0ff" },
   { id: "E", label: "Early Supporter", icon: "sparkles", tone: "#d9c27a" },
 ]
