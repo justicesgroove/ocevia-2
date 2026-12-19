@@ -1,4 +1,4 @@
-import type { TeamId } from "@/lib/types"
+import type { TeamId } from "@/lib/types" 
 
 export const teams: { id: TeamId; label: string; description: string }[] = [
   { id: "directory", label: "Directory Team", description: "The people who built Ocevia and keep the platform running." },
@@ -6,13 +6,12 @@ export const teams: { id: TeamId; label: string; description: string }[] = [
   { id: "crew", label: "Crew Members", description: "Moderators, support and helpers who look after every member." },
 ]
 
-/** Badge catalog. `icon` is a key from components/icons.ts. Colours are Ocevia blues, violets and warm accents. */
 export const badges: { id: string; label: string; icon: string; tone: string }[] = [
-  { id: "DT", label: "Directory Team", icon: "crown", tone: "#e7c76a" },
-  { id: "C", label: "Contractor", icon: "code", tone: "#8ea2ff" },
+  { id: "DT", label: "Directory Team", icon: "crown", tone: "#ffa1a1" },
+  { id: "C", label: "Contractor", icon: "code", tone: "#ffa78e" },
   { id: "MT", label: "Management Team", icon: "briefcase", tone: "#b69cff" },
-  { id: "M", label: "Moderation", icon: "shield", tone: "#7fb0ff" },
-  { id: "S", label: "Support", icon: "lifebuoy", tone: "#9fc4ff" },
+  { id: "M", label: "Moderation", icon: "shield", tone: "#7fecff" },
+  { id: "S", label: "Support", icon: "lifebuoy", tone: "#b2ff9f" },
   { id: "P", label: "Affiliate Representative", icon: "handshake", tone: "#c8a0ff" },
   { id: "E", label: "Early Supporter", icon: "sparkles", tone: "#d9c27a" },
 ]
