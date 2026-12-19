@@ -5,7 +5,7 @@ import { DiscordIcon, RobloxIcon } from "@/components/brand-icons"
 import type { Member } from "@/lib/types"
 
 const initials = (s: string) => s.slice(0, 2).toUpperCase()
-const link = "inline-flex size-8 items-center justify-center rounded-lg border bg-background/60 text-muted-foreground transition-colors hover:border-brand/40 hover:text-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+const link = "inline-flex size-9 items-center justify-center rounded-full border bg-white/[.04] text-muted-foreground transition-colors hover:border-brand/40 hover:text-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
 
 export function Avatar({ m, size = "lg" }: { m: Member; size?: "sm" | "lg" }) {
   const big = size === "lg"
@@ -40,11 +40,11 @@ export function Badges({ ids }: { ids: string[] }) {
 
 export function TeamCard({ m }: { m: Member }) {
   return (
-    <article className="group flex h-full flex-col gap-5 p-6 transition-colors hover:bg-[var(--cell-hover)] sm:p-7">
+    <article className="group flex h-full flex-col gap-5 rounded-3xl p-6 transition-colors hover:bg-[var(--cell-hover)] sm:p-7">
       <div className="flex items-start gap-4">
         <Avatar m={m} />
         <div className="min-w-0 flex-1 pt-1">
-          <h3 className="truncate text-[17px] font-medium tracking-[-0.02em]">{m.roblox.displayName}</h3>
+          <h3 className="truncate text-lg font-bold tracking-[-0.03em]">{m.roblox.displayName}</h3>
           <p className="mt-0.5 truncate text-[13px] text-muted-foreground">@{m.discord.username}</p>
         </div>
         <div className="flex shrink-0 gap-1.5">

@@ -10,10 +10,10 @@ export function HowItWorks() {
       <CellGrid className="md:grid-cols-3">
         {s.items.map((it, i) => (
           <div key={it.title} className={cell}>
-            <Reveal delay={i * 90} className="px-5 py-10 sm:px-10 md:px-7 lg:px-10 lg:py-12">
-              <span className="text-5xl font-medium tracking-[-0.05em] text-brand/30 tabular-nums">0{i + 1}</span>
-              <h3 className="mt-8 text-[17px] font-medium tracking-tight">{it.title}</h3>
-              <p className="mt-2.5 text-[15px] leading-relaxed text-muted-foreground">{it.description}</p>
+            <Reveal delay={i * 90} className="p-7 sm:p-8">
+              <span className="font-mono text-sm font-medium text-brand">0{i + 1}</span>
+              <h3 className="mt-10 text-xl font-bold tracking-[-0.03em]">{it.title}</h3>
+              <p className="mt-2.5 leading-relaxed text-muted-foreground">{it.description}</p>
             </Reveal>
           </div>
         ))}

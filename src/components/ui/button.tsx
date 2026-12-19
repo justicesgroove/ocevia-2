@@ -4,16 +4,16 @@ import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "@/lib/utils"
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg text-sm font-medium transition-all outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full text-sm font-semibold transition-all outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {
-        default: "border border-brand/35 bg-primary text-primary-foreground shadow-[0_0_24px_-6px_var(--glow)] hover:bg-[var(--primary-hover)] hover:shadow-[0_0_0_5px_var(--glow-soft),0_0_30px_-4px_var(--glow)]",
-        secondary: "bg-secondary text-secondary-foreground hover:bg-accent",
-        outline: "border bg-background hover:bg-accent hover:text-accent-foreground",
-        ghost: "hover:bg-accent hover:text-accent-foreground",
+        default: "bg-[var(--btn,#fff)] text-[var(--btn-fg,#0a0a0a)] shadow-[0_10px_34px_-10px_rgba(255,255,255,.4)] hover:bg-[var(--btn,#fff)]/88 hover:shadow-[0_10px_40px_-8px_rgba(255,255,255,.55)]",
+        secondary: "border border-brand/20 bg-primary/45 text-foreground hover:border-brand/35 hover:bg-primary/75",
+        outline: "border border-white/12 bg-transparent hover:bg-white/[.06] hover:text-foreground",
+        ghost: "hover:bg-white/[.07] hover:text-foreground",
       },
-      size: { default: "h-9 px-4", lg: "h-10 px-4", icon: "size-9" },
+      size: { default: "h-10 px-5", lg: "h-11 px-6", icon: "size-10" },
     },
     defaultVariants: { variant: "default", size: "default" },
   }

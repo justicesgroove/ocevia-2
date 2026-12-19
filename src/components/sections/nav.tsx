@@ -26,18 +26,17 @@ function Dropdown({ links }: { links: NavLink[] }) {
     <div className="absolute left-1/2 top-full z-50 -translate-x-1/2 pt-3">
       <div
         onMouseLeave={() => setHl(h => ({ ...h, show: false }))}
-        className={cn("relative origin-top rounded-2xl border bg-[#0d0e14] p-1.5 shadow-[0_24px_60px_-16px_#000] animate-in fade-in zoom-in-95 slide-in-from-top-1 duration-200 motion-reduce:animate-none", wide ? "grid w-[34rem] grid-cols-2" : "w-72")}
+        className={cn("relative origin-top rounded-3xl border border-white/10 bg-[#0b0b0d]/95 p-2 shadow-[0_30px_80px_-20px_#000] backdrop-blur-xl animate-in fade-in zoom-in-95 slide-in-from-top-1 duration-200 motion-reduce:animate-none", wide ? "grid w-[34rem] grid-cols-2" : "w-72")}
       >
-        <span aria-hidden className="absolute -top-[5px] left-1/2 size-2.5 -translate-x-1/2 rotate-45 border-l border-t bg-[#0d0e14]" />
-        <span aria-hidden className="pointer-events-none absolute rounded-xl bg-primary/55 ring-1 ring-brand/20 transition-[left,top,width,height,opacity] duration-200 ease-out"
+        <span aria-hidden className="pointer-events-none absolute rounded-2xl bg-white/[.06] transition-[left,top,width,height,opacity] duration-200 ease-out"
           style={{ left: hl.x, top: hl.y, width: hl.w, height: hl.h, opacity: hl.show ? 1 : 0 }} />
         {links.map((l, i) => {
           const I = icon(l.icon)
           return (
             <Link key={l.href} href={l.href} onMouseEnter={point} onFocus={point}
               style={{ animationDelay: `${i * 22}ms` }}
-              className="relative flex items-center gap-3 rounded-xl p-2.5 outline-none animate-in fade-in slide-in-from-left-1 fill-mode-both duration-300 motion-reduce:animate-none focus-visible:ring-2 focus-visible:ring-ring/50">
-              <span className="grid size-9 shrink-0 place-items-center rounded-lg border bg-surface text-brand"><I aria-hidden className="size-4" /></span>
+              className="relative flex items-center gap-3 rounded-2xl p-2.5 outline-none animate-in fade-in slide-in-from-left-1 fill-mode-both duration-300 motion-reduce:animate-none focus-visible:ring-2 focus-visible:ring-ring/50">
+              <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-white text-black"><I aria-hidden className="size-4" /></span>
               <span className="min-w-0"><span className="block text-sm font-medium">{l.title}</span><span className="block truncate text-xs text-muted-foreground">{l.description}</span></span>
             </Link>
           )
@@ -79,35 +78,34 @@ export function Nav() {
     setOpen(hasMenu ? label : null)
   }
   const leave = () => { timer.current = setTimeout(() => { setOpen(null); setInd(null) }, 140) }
-  const base = "relative z-10 flex h-8 items-center gap-2 rounded-lg px-3 text-sm font-medium text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
+  const base = "relative z-10 flex h-10 items-center gap-2 rounded-full px-4 text-sm font-medium text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
 
   return (
-    <header ref={root} className="sticky top-0 z-40 border-b bg-background/85 backdrop-blur-md">
-      <span aria-hidden className="scroll-bar" />
-      <div className="mx-auto flex h-14 max-w-[74rem] items-center justify-between px-4 lg:grid lg:grid-cols-[1fr_auto_1fr]">
-        <Link href="/" className="flex items-center gap-2.5 text-[15px] font-medium">
-          <img src={site.logo} alt="" className="size-8 transition-transform duration-300 hover:-rotate-6" />
+    <header ref={root} className="pointer-events-none sticky top-0 z-40 px-3 pt-3 sm:px-6 sm:pt-4">
+      <div className="pointer-events-auto mx-auto flex h-14 max-w-[60rem] items-center justify-between gap-2 rounded-full border border-white/10 bg-black/60 pl-3 pr-2 shadow-[0_12px_40px_-14px_#000] backdrop-blur-xl lg:grid lg:grid-cols-[auto_1fr_auto]">
+        <Link href="/" className="flex items-center gap-2.5 text-[15px] font-bold tracking-tight">
+          <img src={site.logo} alt="" className="size-9 rounded-full transition-transform duration-300 hover:-rotate-6" />
           <span className="max-[359px]:hidden">{site.name}</span>
         </Link>
 
-        <nav aria-label="Main" className="hidden lg:block">
-          <div className="relative flex items-center gap-0.5 rounded-xl border bg-surface/50 p-1" onMouseLeave={leave}>
-            <span aria-hidden className="absolute inset-y-1 left-0 rounded-lg bg-white/[0.07] transition-[transform,width,opacity] duration-300 ease-[cubic-bezier(.22,1,.36,1)]"
+        <nav aria-label="Main" className="hidden justify-center lg:flex">
+          <div className="relative flex items-center gap-0.5" onMouseLeave={leave}>
+            <span aria-hidden className="absolute inset-y-0 left-0 rounded-full bg-white/[0.06] transition-[transform,width,opacity] duration-300 ease-[cubic-bezier(.22,1,.36,1)]"
               style={{ width: ind?.w ?? 0, transform: `translateX(${ind?.x ?? 0}px)`, opacity: ind ? 1 : 0 }} />
             {tabs.map(t => {
               const I = icon(tabIcon[t.label] ?? "star"), active = isActive(t)
-              const dot = active && <span aria-hidden className="absolute -bottom-0.5 left-1/2 size-1 -translate-x-1/2 rounded-full bg-brand" />
+              const dot = null
               return (
                 <div key={t.label} ref={el => { refs.current[t.label] = el }} className="relative"
                   onMouseEnter={() => enter(t.label, !!t.links)}
                   onBlur={e => { if (!e.currentTarget.contains(e.relatedTarget)) setOpen(o => (o === t.label ? null : o)) }}>
                   {t.links ? (<>
-                    <button type="button" aria-expanded={open === t.label} aria-haspopup="true" onClick={() => setOpen(o => (o === t.label ? null : t.label))} className={cn(base, (active || open === t.label) && "text-foreground")}>
+                    <button type="button" aria-expanded={open === t.label} aria-haspopup="true" onClick={() => setOpen(o => (o === t.label ? null : t.label))} className={cn(base, (active || open === t.label) && "bg-white/10 text-foreground")}>
                       <I aria-hidden className="size-4" />{t.label}<ChevronDown aria-hidden className={cn("size-3.5 transition-transform duration-300", open === t.label && "rotate-180")} />{dot}
                     </button>
                     {open === t.label && <Dropdown links={t.links} />}
                   </>) : (
-                    <Link href={t.href ?? "/"} className={cn(base, active && "text-foreground")}><I aria-hidden className="size-4" />{t.label}{dot}</Link>
+                    <Link href={t.href ?? "/"} className={cn(base, active && "bg-white/10 text-foreground")}><I aria-hidden className="size-4" />{t.label}{dot}</Link>
                   )}
                 </div>
               )

@@ -20,7 +20,7 @@ const GREEN_THEME = `
 :root:root {
   --primary: #16401a; --brand: #65c562; --ring: #65c562;
   --glow: #3f9a3c; --glow-soft: #65c5621f; --dot-glow: #65c56266;
-  --primary-hover: #1d5222; --cell-hover: #0f1a11;
+  --primary-hover: #1d5222; --cell-hover: #0f1a11; --btn: #65c562; --btn-fg: #0b0b0e;
 }
 header img, footer img { filter: hue-rotate(-112deg); }
 `
@@ -29,7 +29,7 @@ export default function Roshacks() {
   return (
     <>
       <style>{GREEN_THEME}</style>
-      <Frame innerClassName="relative isolate flex min-h-[calc(100svh-3.5rem)] flex-col items-center justify-center overflow-hidden px-5 py-24 text-center sm:px-10">
+      <Frame className="!px-0" innerClassName="relative isolate flex min-h-[calc(100svh-5rem)] max-w-none flex-col items-center justify-center overflow-hidden px-5 py-24 text-center sm:px-10">
         <div aria-hidden className="absolute inset-0 -z-10 bg-[radial-gradient(60%_55%_at_50%_50%,#65c56226_0%,transparent_72%)]" />
         <div aria-hidden className="absolute left-1/2 top-1/2 -z-10">
           {[300, 520, 780, 1080].map((s, i) => (

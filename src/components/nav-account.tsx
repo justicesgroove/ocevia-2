@@ -14,9 +14,9 @@ export function NavAccount({ signup, className, block }: { signup: { label: stri
   const r = account.roblox
   return (
     <Link href="/workspaces" aria-label={`Open your dashboard as ${r.username}`}
-      className={cn("flex h-10 items-center gap-2.5 rounded-xl border bg-surface/60 py-1 pl-1.5 pr-3.5 text-sm font-medium text-foreground/90 transition-colors hover:border-brand/35 hover:bg-white/[0.04] focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none", block && "mt-6 h-12", className)}>
+      className={cn("flex h-10 items-center gap-2.5 rounded-full border border-white/10 bg-white/[.05] py-1 pl-1 pr-3.5 text-sm font-semibold text-foreground/90 transition-colors hover:border-brand/35 hover:bg-white/[0.04] focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none", block && "mt-6 h-12 w-full justify-center", className)}>
       {r.avatar ? <img src={r.avatar} alt="" className="size-7 rounded-full bg-muted object-cover" /> : <span className="grid size-7 place-items-center rounded-full bg-muted text-xs">{r.username.slice(0, 1).toUpperCase()}</span>}
-      <span className="max-w-32 truncate">{r.username}</span>
+      <span className="max-w-[5.5rem] truncate sm:max-w-32">{r.username}</span>
       <LogIn aria-hidden className="size-3.5 text-muted-foreground" />
     </Link>
   )

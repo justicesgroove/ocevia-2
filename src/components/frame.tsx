@@ -1,37 +1,45 @@
 import { cn } from "@/lib/utils"
 import { RevealText } from "@/components/reveal"
 
-/** Full-bleed band with the bordered center column shared by every section and page. */
+/** A page section: centered column, no side rules. */
 export function Frame({ className, innerClassName, children }: { className?: string; innerClassName?: string; children: React.ReactNode }) {
   return (
-    <section className={cn("border-b px-3 sm:px-6", className)}>
-      <div className={cn("mx-auto max-w-[74rem] border-x", innerClassName)}>{children}</div>
+    <section className={cn("px-4 sm:px-6", className)}>
+      <div className={cn("mx-auto max-w-[68rem]", innerClassName)}>{children}</div>
     </section>
   )
 }
 
-export function Badge({ children }: { children: React.ReactNode }) {
+/** Small rounded label above headings. Pass `icon` for a glyph or `dot` for a glowing status dot. */
+export function Badge({ children, icon, dot, className }: { children: React.ReactNode; icon?: React.ReactNode; dot?: boolean; className?: string }) {
   return (
-    <span className="inline-flex items-center gap-2.5 rounded-full border px-3.5 py-1.5 text-[13px] text-muted-foreground">
-      <span className="size-1.5 rounded-full bg-brand shadow-[0_0_10px_2px_var(--dot-glow)]" />{children}
+    <span className={cn("inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[.04] px-3.5 py-1.5 text-[13px] font-medium text-foreground/75", className)}>
+      {dot && <span aria-hidden className="size-2 rounded-full bg-brand shadow-[0_0_12px_2px_var(--dot-glow)]" />}
+      {icon && <span aria-hidden className="[&_svg]:size-3.5">{icon}</span>}
+      {children}
     </span>
   )
 }
 
-export function SectionHeading({ eyebrow, title, description }: { eyebrow: string; title: string; description?: string }) {
+export const display = "font-extrabold leading-[0.98] tracking-[-0.055em] text-balance"
+
+export function SectionHeading({ eyebrow, title, description, icon, left }: { eyebrow?: string; title: string; description?: string; icon?: React.ReactNode; left?: boolean }) {
   return (
-    <div className="px-5 py-16 sm:px-10 md:py-20">
-      <Badge>{eyebrow}</Badge>
-      <div className="mt-7 grid gap-6 lg:grid-cols-[1.5fr_1fr] lg:items-end lg:gap-16">
-        <h2 className="text-balance text-3xl font-medium leading-[1.12] tracking-[-0.04em] md:text-[2.6rem]"><RevealText>{title}</RevealText></h2>
-        {description && <p className="max-w-md text-pretty leading-relaxed text-muted-foreground">{description}</p>}
-      </div>
+    <div className={cn("pb-12 pt-20 md:pb-14 md:pt-28", left ? "text-left" : "text-center")}>
+      {eyebrow && <Badge icon={icon}>{eyebrow}</Badge>}
+      <h2 className={cn(display, "mt-6 text-[2.5rem] md:text-[3.6rem] leading-[1]")}><RevealText>{title}</RevealText></h2>
+      {description && <p className={cn("mt-5 max-w-xl text-pretty text-[17px] leading-relaxed text-muted-foreground", !left && "mx-auto")}>{description}</p>}
     </div>
   )
 }
 
-/** Cell in a dashed grid. Wrap cells in <CellGrid> so outer edges are clipped. */
-export const cell = "border-b border-r border-dashed bg-surface"
+/** A rounded dark card. Use inside <CellGrid> or on its own. */
+export const cell = "rounded-3xl border bg-surface"
 export function CellGrid({ className, children }: { className?: string; children: React.ReactNode }) {
-  return <div className="overflow-hidden border-t"><div className={cn("-mb-px -mr-px grid", className)}>{children}</div></div>
+  return <div className={cn("grid gap-4", className)}>{children}</div>
+}
+
+/** White rounded tile that holds an icon on cards. */
+export function IconTile({ children, className }: { children: React.ReactNode; className?: string }) {
+  return <span className={cn("grid size-14 place-items-center rounded-2xl bg-white text-black [&_svg]:size-6", className)}>{children}</span>
 }
