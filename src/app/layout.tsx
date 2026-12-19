@@ -2,6 +2,7 @@ import type { Metadata } from "next"
 import { site } from "@/config/site"
 import { Nav } from "@/components/sections/nav"
 import { AnnouncementBar } from "@/components/announcement-bar"
+import { ChromeGate } from "@/components/chrome-gate"
 import { Footer } from "@/components/sections/footer"
 import { SmoothScroll } from "@/components/smooth-scroll"
 import "./globals.css"
@@ -21,9 +22,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <div className="overflow-x-clip">
           <SmoothScroll />
           <AnnouncementBar />
-          <Nav />
-          <main>{children}</main>
-          <Footer />
+          <ChromeGate nav={<Nav />} footer={<Footer />}>{children}</ChromeGate>
         </div>
       </body>
     </html>

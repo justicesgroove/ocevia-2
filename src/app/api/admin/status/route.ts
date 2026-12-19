@@ -1,5 +1,5 @@
 import { guard, json } from "@/lib/guard"
-import { adminRuleConfigured, env, loginConfigured } from "@/lib/env"
+import { adminRuleConfigured, env, loginConfigured, robloxLoginConfigured } from "@/lib/env"
 import { redirectUri } from "@/lib/oauth"
 import { pingStorage, storageKind } from "@/lib/store"
 
@@ -15,6 +15,9 @@ export async function GET(req: Request) {
     loginConfigured() ? "Client ID, secret and AUTH_SECRET are set." : "Set DISCORD_CLIENT_ID, DISCORD_CLIENT_SECRET and an AUTH_SECRET of 32+ characters.")
   add("admin", "Admin rule", adminRuleConfigured(),
     adminRuleConfigured() ? "Administrators of your Discord server can sign in." : "Set DISCORD_GUILD_ID (or ADMIN_DISCORD_IDS).")
+
+  add("rbxlogin", "Roblox sign-in (guests)", robloxLoginConfigured(),
+    robloxLoginConfigured() ? "Roblox client ID and secret are set." : "Set ROBLOX_CLIENT_ID and ROBLOX_CLIENT_SECRET so guests can sign up. Add the callback address shown below in your Roblox OAuth app.")
 
   if (!env.botToken() || !env.guildId()) {
     add("bot", "Discord bot lookups", false, "Optional. Without DISCORD_BOT_TOKEN the Discord username is saved as typed, without an avatar or profile link.")
@@ -40,5 +43,5 @@ export async function GET(req: Request) {
       kind === "kv" ? "Connected to Upstash Redis." : kind === "file" ? "Using a local file. Fine for testing, but it resets on Vercel. Connect Upstash Redis." : "Not connected. Add Upstash Redis in Vercel → Storage.")
   } catch { add("storage", "Team storage", false, "Upstash Redis is set but didn't answer. Check the URL and token.") }
 
-  return json({ checks, redirectUri: redirectUri(req), storage: kind })
+  return json({ checks, redirectUri: redirectUri(req), robloxRedirectUri: redirectUri(req).replace("/discord/", "/roblox/"), storage: kind })
 }

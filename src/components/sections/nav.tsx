@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation"
 import { ChevronDown, ChevronRight, Menu } from "lucide-react"
 import { site } from "@/config/site"
 import { icon } from "@/components/icons"
+import { NavAccount } from "@/components/nav-account"
 import { Button } from "@/components/ui/button"
 import { Sheet, SheetClose, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet"
 import { cn } from "@/lib/utils"
@@ -47,7 +48,7 @@ function Dropdown({ links }: { links: NavLink[] }) {
 }
 
 export function Nav() {
-  const { items, login, signup } = site.nav
+  const { items, signup } = site.nav
   const path = usePathname()
   const [open, setOpen] = useState<string | null>(null)
   const [sheet, setSheet] = useState(false)
@@ -115,8 +116,7 @@ export function Nav() {
         </nav>
 
         <div className="flex items-center justify-end gap-2">
-          <Button asChild variant="ghost" className="h-10 sm:h-9"><Link href={login.href}>{login.label}</Link></Button>
-          <Button asChild className="hidden h-9 sm:inline-flex"><Link href={signup.href}>{signup.label}</Link></Button>
+          <NavAccount signup={signup} />
           <Sheet open={sheet} onOpenChange={setSheet}>
             <SheetTrigger asChild><Button variant="outline" size="icon" className="size-10 lg:hidden" aria-label="Open menu"><Menu /></Button></SheetTrigger>
             <SheetContent>
@@ -133,7 +133,7 @@ export function Nav() {
                   <SheetClose asChild key={n.label}><Link href={"href" in n ? n.href : "/"} className="flex min-h-12 items-center border-b text-sm font-medium">{n.label}</Link></SheetClose>
                 ))}
               </nav>
-              <Button asChild className="mt-6 h-11"><Link href={signup.href}>{signup.label}</Link></Button>
+              <NavAccount signup={signup} block />
             </SheetContent>
           </Sheet>
         </div>

@@ -256,10 +256,10 @@ function Result({ ok, icon, text, image }: { ok: boolean; icon: React.ReactNode;
 }
 
 function Connections() {
-  const [data, setData] = useState<{ checks: Check[]; redirectUri: string } | null>(null)
+  const [data, setData] = useState<{ checks: Check[]; redirectUri: string; robloxRedirectUri: string } | null>(null)
   const [err, setErr] = useState("")
   const [copied, setCopied] = useState(false)
-  const load = useCallback(() => { setData(null); setErr(""); api<{ checks: Check[]; redirectUri: string }>("GET", "/api/admin/status").then(setData).catch(e => setErr(e.message)) }, [])
+  const load = useCallback(() => { setData(null); setErr(""); api<{ checks: Check[]; redirectUri: string; robloxRedirectUri: string }>("GET", "/api/admin/status").then(setData).catch(e => setErr(e.message)) }, [])
   useEffect(() => { load() }, [load])
   return (
     <div className="mt-6 max-w-3xl">
@@ -284,6 +284,11 @@ function Connections() {
               <code className="min-w-0 flex-1 truncate rounded-lg border bg-background px-3 py-2 text-xs">{data.redirectUri}</code>
               <Button variant="outline" onClick={() => { navigator.clipboard?.writeText(data.redirectUri).then(() => { setCopied(true); setTimeout(() => setCopied(false), 1800) }, () => {}) }}>{copied ? <Check aria-hidden /> : null}{copied ? "Copied" : "Copy"}</Button>
             </div>
+          </div>
+          <div className="mt-4 rounded-xl border bg-surface p-4">
+            <p className="text-sm font-medium">Roblox redirect URL</p>
+            <p className="mt-1 text-[13px] text-muted-foreground">Add this under Redirect URLs in your Roblox OAuth 2.0 app (Creator Hub → Credentials).</p>
+            <code className="mt-3 block truncate rounded-lg border bg-background px-3 py-2 text-xs">{data.robloxRedirectUri}</code>
           </div>
         </>
       )}

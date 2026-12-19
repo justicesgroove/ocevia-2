@@ -8,7 +8,7 @@ type Props = { params: Promise<{ slug: string[] }> }
 export const dynamicParams = false
 export function generateStaticParams() {
   // /team has its own page (src/app/team) that shows the live roster
-  return Object.keys(pages).filter(k => k !== "team").map(path => ({ slug: path.split("/") }))
+  return Object.keys(pages).filter(k => !["team", "login", "signup"].includes(k)).map(path => ({ slug: path.split("/") }))
 }
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const key = (await params).slug.join("/")

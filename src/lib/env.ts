@@ -13,6 +13,9 @@ export const env = {
   discordCdn: () => e.DISCORD_CDN_BASE ?? "https://cdn.discordapp.com",
   robloxUsers: () => e.ROBLOX_USERS_BASE ?? "https://users.roblox.com",
   robloxThumbs: () => e.ROBLOX_THUMBS_BASE ?? "https://thumbnails.roblox.com",
+  robloxClientId: () => e.ROBLOX_CLIENT_ID ?? "",
+  robloxClientSecret: () => e.ROBLOX_CLIENT_SECRET ?? "",
+  robloxOauth: () => e.ROBLOX_OAUTH_BASE ?? "https://apis.roblox.com/oauth/v1",
   oauthBase: () => e.OAUTH_BASE_URL ?? "",
   kvUrl: () => e.KV_REST_API_URL ?? e.UPSTASH_REDIS_REST_URL ?? "",
   kvToken: () => e.KV_REST_API_TOKEN ?? e.UPSTASH_REDIS_REST_TOKEN ?? "",
@@ -21,3 +24,5 @@ export const env = {
 
 export const loginConfigured = () => !!(env.clientId() && env.clientSecret() && env.authSecret().length >= 32)
 export const adminRuleConfigured = () => !!(env.guildId() || env.adminIds().length)
+
+export const robloxLoginConfigured = () => !!(env.robloxClientId() && env.robloxClientSecret() && env.authSecret().length >= 32)

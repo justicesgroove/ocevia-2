@@ -12,3 +12,10 @@
 5. Vercel -> Settings -> Environment Variables: add AUTH_SECRET, DISCORD_CLIENT_ID, DISCORD_CLIENT_SECRET, DISCORD_GUILD_ID, DISCORD_BOT_TOKEN.
 6. Redeploy:  npx vercel --prod
 7. Open https://ocevia.cc/admin -> Continue with Discord. The Connections tab shows what is still missing.
+
+## Guest sign-in with Roblox (for /signup and /login)
+1. create.roblox.com -> Creator Hub -> Credentials (OAuth 2.0 apps) -> Create OAuth 2.0 app.
+2. Redirect URLs: https://ocevia.cc/api/auth/roblox/callback  (and http://localhost:3000/api/auth/roblox/callback for testing)
+3. Scopes: openid and profile.
+4. Copy the Client ID and Client Secret into Vercel as ROBLOX_CLIENT_ID and ROBLOX_CLIENT_SECRET, then redeploy: npx vercel --prod
+5. "Connect With Discord" in a guest's menu reuses the Discord application above and its existing redirect address, nothing new to add.

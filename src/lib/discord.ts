@@ -7,10 +7,10 @@ export function avatarUrl(u: { id: string; avatar?: string | null }) {
   return `${env.discordCdn()}/embed/avatars/${Number((BigInt(u.id) >> BigInt(22)) % BigInt(6))}.png`
 }
 
-export function authorizeUrl(redirectUri: string, state: string) {
+export function authorizeUrl(redirectUri: string, state: string, scope = "identify guilds") {
   const q = new URLSearchParams({
     client_id: env.clientId(), response_type: "code", redirect_uri: redirectUri,
-    scope: "identify guilds", state, prompt: "none",
+    scope, state, prompt: "none",
   })
   return `${env.discordAuthorize()}?${q}`
 }
@@ -30,6 +30,8 @@ export async function exchangeCode(code: string, redirectUri: string): Promise<s
   })
   return j.access_token
 }
+
+export const fetchUser = (token: string) => dj<DiscordUser>(`${env.discordApi()}/users/@me`, { headers: { Authorization: `Bearer ${token}` } })
 
 export async function fetchIdentity(token: string) {
   const h = { Authorization: `Bearer ${token}` }
