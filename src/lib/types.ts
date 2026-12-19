@@ -11,3 +11,7 @@ export type Member = {
   createdAt: number
   updatedAt: number
 }
+
+export type Actor = { id: string; name: string; avatar?: string }
+export type Announcement = { id: string; message: string; author: Actor; createdAt: number }
+export type LogEntry = { id: string; at: number; actor: Actor; action: string; detail?: string }

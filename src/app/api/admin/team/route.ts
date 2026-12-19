@@ -1,10 +1,12 @@
 import { revalidatePath, revalidateTag } from "next/cache"
-import { limits } from "@/config/team"
+import { limits, teams } from "@/config/team"
+import { audit } from "@/lib/audit"
 import { guard, json } from "@/lib/guard"
 import { buildMember } from "@/lib/members"
 import { listMembers, saveMember } from "@/lib/store"
 import { parseInput } from "@/lib/team-input"
 
+const teamLabel = (id: string) => teams.find(t => t.id === id)?.label ?? id
 export const dynamic = "force-dynamic"
 
 export async function GET(req: Request) {
@@ -25,6 +27,7 @@ export async function POST(req: Request) {
     if (!b.ok) return json({ error: b.error }, 422)
     if (all.some(m => m.roblox.id === b.m.roblox.id)) return json({ error: "That Roblox account is already on the team page." }, 409)
     await saveMember(b.m)
+    await audit(g.session, "Added a staff member", `${b.m.roblox.displayName} (@${b.m.discord.username}) to ${teamLabel(b.m.team)}`)
     revalidateTag("team"); revalidatePath("/team")
     return json({ member: b.m }, 201)
   } catch (e) {

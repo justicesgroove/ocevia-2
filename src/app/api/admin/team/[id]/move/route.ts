@@ -1,4 +1,5 @@
 import { revalidatePath, revalidateTag } from "next/cache"
+import { audit } from "@/lib/audit"
 import { guard, json } from "@/lib/guard"
 import { listMembers, saveMany } from "@/lib/store"
 
@@ -20,6 +21,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     ;[row[i], row[j]] = [row[j], row[i]]
     row.forEach((m, n) => { m.order = n })
     await saveMany(row)
+    await audit(g.session, "Reordered the team page", `Moved ${me.roblox.displayName} ${dir}`)
     revalidateTag("team"); revalidatePath("/team")
     return json({ members: await listMembers() })
   } catch (e) {

@@ -1,4 +1,5 @@
 import { revalidatePath, revalidateTag } from "next/cache"
+import { audit } from "@/lib/audit"
 import { guard, json } from "@/lib/guard"
 import { lookupDiscord } from "@/lib/discord"
 import { lookupRoblox } from "@/lib/roblox"
@@ -20,6 +21,7 @@ export async function POST(req: Request) {
       if (changed) { m.updatedAt = Date.now(); updated++ }
     }
     await saveMany(all)
+    await audit(g.session, "Refreshed staff profiles", `${updated} updated`)
     revalidateTag("team"); revalidatePath("/team")
     return json({ members: await listMembers(), updated })
   } catch (e) {

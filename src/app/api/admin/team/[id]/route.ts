@@ -1,4 +1,6 @@
 import { revalidatePath, revalidateTag } from "next/cache"
+import { audit } from "@/lib/audit"
+import { teams } from "@/config/team"
 import { guard, json } from "@/lib/guard"
 import { buildMember } from "@/lib/members"
 import { deleteMember, listMembers, saveMember } from "@/lib/store"
@@ -23,6 +25,8 @@ export async function PUT(req: Request, { params }: Ctx) {
     if (all.some(m => m.id !== id && m.roblox.id === b.m.roblox.id)) return json({ error: "That Roblox account is already on the team page." }, 409)
     if (prev.team !== b.m.team) b.m.order = order
     await saveMember(b.m); bust()
+    const moved = prev.team !== b.m.team ? ` (moved to ${teams.find(t => t.id === b.m.team)?.label})` : ""
+    await audit(g.session, "Edited a staff member", `${b.m.roblox.displayName} (@${b.m.discord.username})${moved}`)
     return json({ member: b.m })
   } catch (e) {
     return json({ error: e instanceof Error ? e.message : "Something went wrong." }, 500)
@@ -31,6 +35,12 @@ export async function PUT(req: Request, { params }: Ctx) {
 
 export async function DELETE(req: Request, { params }: Ctx) {
   const g = await guard(req, true); if ("res" in g) return g.res
-  try { await deleteMember((await params).id); bust(); return json({ ok: true }) }
+  try {
+    const id = (await params).id
+    const prev = (await listMembers()).find(m => m.id === id)
+    await deleteMember(id); bust()
+    await audit(g.session, "Removed a staff member", prev ? `${prev.roblox.displayName} (@${prev.discord.username})` : undefined)
+    return json({ ok: true })
+  }
   catch (e) { return json({ error: e instanceof Error ? e.message : "Something went wrong." }, 500) }
 }

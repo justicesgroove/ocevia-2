@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server"
+import { audit } from "@/lib/audit"
 import { createSession } from "@/lib/auth"
 import { avatarUrl, exchangeCode, fetchIdentity, isAdmin } from "@/lib/discord"
 import { loginConfigured } from "@/lib/env"
@@ -23,7 +24,9 @@ export async function GET(req: Request) {
     const token = await exchangeCode(code, redirectUri(req))
     const { user, guilds } = await fetchIdentity(token)
     if (!isAdmin(user.id, guilds)) return to("/admin/login?error=denied")
-    await createSession({ id: user.id, name: user.global_name || user.username, avatar: avatarUrl(user) })
+    const me = { id: user.id, name: user.global_name || user.username, avatar: avatarUrl(user) }
+    await createSession(me)
+    await audit(me, "Signed in to the admin desk")
     return to("/admin")
   } catch {
     return to("/admin/login?error=discord")
