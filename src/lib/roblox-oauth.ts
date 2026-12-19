@@ -30,5 +30,5 @@ export async function robloxExchange(code: string, redirectUri: string, verifier
   return (await rj<{ access_token: string }>(`${env.robloxOauth()}/token`, { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body })).access_token
 }
 
-export type RobloxProfile = { sub: string; name?: string; nickname?: string; preferred_username?: string; picture?: string | null }
+export type RobloxProfile = { sub: string; name?: string; nickname?: string; preferred_username?: string; picture?: string | null; created_at?: number | string }
 export const robloxUserinfo = (token: string) => rj<RobloxProfile>(`${env.robloxOauth()}/userinfo`, { headers: { Authorization: `Bearer ${token}` } })

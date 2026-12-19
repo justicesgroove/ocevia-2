@@ -7,7 +7,7 @@ const MAX_AGE = 60 * 60 * 24 * 30
 
 /** A guest's signed-in account. Separate from the admin session: it never grants admin access. */
 export type Account = {
-  roblox: { id: number; username: string; displayName: string; avatar?: string }
+  roblox: { id: number; username: string; displayName: string; avatar?: string; created?: number }
   discord?: { id: string; username: string; avatar?: string }
 }
 

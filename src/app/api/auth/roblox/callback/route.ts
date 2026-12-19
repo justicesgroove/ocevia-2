@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server"
 import { robloxLoginConfigured } from "@/lib/env"
 import { baseUrl } from "@/lib/oauth"
-import { headshots } from "@/lib/roblox"
+import { headshots, robloxCreated } from "@/lib/roblox"
 import { RBX_COOKIE, robloxExchange, robloxUserinfo } from "@/lib/roblox-oauth"
 import { createUserSession } from "@/lib/user-session"
 
@@ -24,7 +24,10 @@ export async function GET(req: Request) {
     const username = p.preferred_username ?? p.name
     if (!Number.isSafeInteger(id) || id <= 0 || !username) return to("/signup?error=roblox")
     const avatar = (await headshots([id]))[id]
-    await createUserSession({ roblox: { id, username, displayName: p.nickname ?? p.name ?? username, avatar } })
+    // Roblox sends created_at (Unix seconds) with the "profile" scope; fall back to the public users API.
+    const ca = typeof p.created_at === "string" && !/^\d+$/.test(p.created_at) ? Date.parse(p.created_at) : Number(p.created_at) * 1000
+    const created = Number.isFinite(ca) && ca > 0 ? ca : await robloxCreated(id)
+    await createUserSession({ roblox: { id, username, displayName: p.nickname ?? p.name ?? username, avatar, created } })
     return to("/workspaces")
   } catch { return to("/signup?error=roblox") }
 }

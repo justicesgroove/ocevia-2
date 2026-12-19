@@ -37,3 +37,13 @@ export async function lookupRoblox(raw: string): Promise<RobloxLookup> {
     return { ok: false, error: "Couldn't reach Roblox. Try again in a moment." }
   }
 }
+
+/** When a Roblox account was created (ms since epoch), from the public users API. */
+export async function robloxCreated(id: number): Promise<number | undefined> {
+  try {
+    const r = await fetch(`${env.robloxUsers()}/v1/users/${id}`, { next: { revalidate: 3600 }, signal: timeout() })
+    if (!r.ok) return undefined
+    const t = Date.parse(((await r.json()) as { created?: string }).created ?? "")
+    return Number.isFinite(t) ? t : undefined
+  } catch { return undefined }
+}

@@ -19,3 +19,11 @@ export const accountCopy = {
     roblox: "Roblox didn't answer. Please try again in a moment.",
   } as Record<string, string>,
 }
+
+/** What the /workspaces dashboard shows until real workspaces and plans exist. */
+export const workspacesCopy = {
+  plan: "Shore", // the free plan
+  createLabel: "Create Ocevia Workspace",
+  emptyTitle: "No workspaces yet",
+  emptyText: "When you create or join a workspace, it will show up here.",
+}
