@@ -12,19 +12,14 @@ export function Footer() {
   return (
     <footer className="border-t px-4 sm:px-6">
       <div className="mx-auto max-w-[74rem]">
-        <details className="group border-b border-white/[.06] py-4">
-          <summary className="flex min-h-10 cursor-pointer list-none items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-foreground [&::-webkit-details-marker]:hidden">
-            All pages <span aria-hidden className="transition-transform group-open:rotate-90">›</span>
-          </summary>
-          <div className="grid grid-cols-2 gap-x-6 gap-y-8 pb-6 pt-5 sm:grid-cols-3 md:grid-cols-5">
-            {f.columns.map(col => (
-              <nav key={col.title} aria-label={col.title}>
-                <h3 className="text-xs font-semibold">{col.title}</h3>
-                <ul className="mt-2">{col.links.map(l => <li key={l.label}><Link href={l.href} className="flex min-h-9 items-center text-[13px] text-muted-foreground transition-colors hover:text-foreground">{l.label}</Link></li>)}</ul>
-              </nav>
-            ))}
-          </div>
-        </details>
+        <div className="grid grid-cols-2 gap-x-6 gap-y-8 border-b border-white/[.06] pb-8 pt-12 sm:grid-cols-3 lg:grid-cols-[repeat(auto-fit,minmax(9rem,1fr))]">
+          {f.columns.map(col => (
+            <nav key={col.title} aria-label={col.title}>
+              <h3 className="text-xs font-semibold">{col.title}</h3>
+              <ul className="mt-2">{col.links.map(l => <li key={l.label}><Link href={l.href} className="flex min-h-9 items-center text-[13px] text-muted-foreground transition-colors hover:text-foreground">{l.label}</Link></li>)}</ul>
+            </nav>
+          ))}
+        </div>
         <div className="flex flex-col items-center gap-5 py-9 text-sm text-muted-foreground lg:flex-row lg:justify-between">
           <div className="flex items-center gap-3">
             <Link href="/" className="flex items-center gap-2.5 font-semibold text-foreground"><img src={site.logo} alt="" className="size-6 rounded-md" />{site.name}</Link>

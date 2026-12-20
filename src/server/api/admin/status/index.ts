@@ -35,6 +35,11 @@ export async function GET(req: Request) {
     add("roblox", "Roblox lookups", r.ok, r.ok ? "Roblox profiles can be looked up." : `Roblox answered ${r.status}.`)
   } catch { add("roblox", "Roblox lookups", false, "Couldn't reach Roblox.") }
 
+  add("botbeat", "Ocevia bot heartbeat", env.botApiSecret().length >= 24,
+    env.botApiSecret().length >= 24 ? "BOT_API_SECRET is set. The bot reports to /api/bot/heartbeat every minute." : "Set BOT_API_SECRET (24+ characters) in Vercel, and use the same value in the bot. The home page shows Offline until the bot reports.")
+  add("betterstack", "Better Stack status page", !!env.statusPageUrl(),
+    env.statusPageUrl() ? "Status page address set: the red status bar and the Uptime tile are live." : "Set BETTERSTACK_STATUS_URL to your status page address (for example https://status.ocevia.cc). Uptime shows Unknown until then.")
+
   const kind = storageKind()
   try {
     await pingStorage()

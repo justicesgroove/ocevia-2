@@ -1,22 +1,17 @@
 /* eslint-disable @next/next/no-img-element */
-import { Activity, CheckCircle2, CircleOff, Clock, Lock, Megaphone, MessageSquare, Shield, Users } from "lucide-react"
+import { Activity, Lock, Megaphone, MessageSquare, Shield } from "lucide-react"
 import { site } from "@/config/site"
-import { platformStatus } from "@/config/platform"
 import { loadAnnouncements } from "@/lib/announcements-live"
 import { workspaceCount } from "@/lib/platform-stats"
+import { DashboardStats } from "@/components/sections/dashboard-stats"
 
 const nav = [[Activity, "Overview"], [Shield, "Rank management"], [Lock, "Applications"], [MessageSquare, "Announcements"]] as const
 
-/** Preview of the Ocevia dashboard. Status and uptime come from config/platform.ts, workspaces and announcements are live. */
+/** Preview of the Ocevia dashboard. Status, workspaces, uptime and announcements are all live. */
 export async function DashboardMock() {
   const [all, count] = await Promise.all([loadAnnouncements(), workspaceCount()])
   const posted = all.slice(0, 5)
-  const online = platformStatus.bot.toLowerCase() === "online"
-  const stats = [
-    ["Status", platformStatus.bot, online ? CheckCircle2 : CircleOff, online],
-    ["Workspaces", count === null ? "—" : count.toLocaleString("en-US"), Users, false],
-    ["Uptime", platformStatus.uptime, Clock, false],
-  ] as const
+
   return (
     <div className="overflow-hidden rounded-[1.75rem] border border-white/10 bg-[#0b0b0d] text-left shadow-[0_0_180px_-60px_var(--glow)]">
       <div className="flex h-14 items-center justify-between border-b border-white/[.07] px-6">
@@ -36,14 +31,7 @@ export async function DashboardMock() {
           </div>
         </div>
         <div className="p-4 sm:p-5">
-          <div className="grid gap-3 sm:grid-cols-3">
-            {stats.map(([label, value, I, ok]) => (
-              <div key={label} className="rounded-3xl border border-white/[.08] bg-[#111113] p-5">
-                <div className="flex items-center justify-between text-[11px] font-medium uppercase tracking-[0.2em] text-muted-foreground">{label}<I className={`size-4 ${ok ? "text-brand" : ""}`} /></div>
-                <p className="mt-3 text-[1.7rem] font-extrabold tracking-[-0.04em]">{value}</p>
-              </div>
-            ))}
-          </div>
+          <DashboardStats workspaces={count} />
           <div className="mt-3 rounded-3xl border border-white/[.08] bg-[#0f0f11] p-5">
             <div className="flex items-start justify-between gap-4">
               <div><p className="font-bold tracking-tight">Announcements</p><p className="mt-0.5 text-[13px] text-muted-foreground">Latest announcements posted from our team will appear here.</p></div>

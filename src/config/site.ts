@@ -31,20 +31,12 @@ export const site = {
         ],
       },
       {
-        label: "Explore",
-        links: [
-          { title: "Marketplace", description: "Assets and systems for your game", href: "/marketplace", icon: "gift" },
-          { title: "Shops", description: "Browse creator storefronts", href: "/shops", icon: "store" },
-          { title: "Discovery", description: "Find communities to join", href: "/discovery", icon: "globe" },
-          { title: "Reviews", description: "Feedback from community owners", href: "/reviews", icon: "star" },
-        ],
-      },
-      {
         label: "Company",
         links: [
           { title: "Team", description: "Who builds Ocevia", href: "/team", icon: "users" },
           { title: "Careers", description: "Build it with us", href: "/careers", icon: "briefcase" },
           { title: "Communities", description: "Groups that call Ocevia home", href: "/communities", icon: "home" },
+          { title: "Reviews", description: "Feedback from community owners", href: "/reviews", icon: "star" },
           { title: "Feedback", description: "Tell us what to build", href: "/feedback", icon: "message" },
           { title: "Support Ocevia", description: "Help fund development", href: "/support", icon: "heart" },
           { title: "Docs", description: "Setup guides", href: "/docs", icon: "book" },
@@ -121,9 +113,8 @@ export const site = {
     status: L("System status", "/status"),
     columns: [
       { title: "Product", links: [L("Workspaces", "/product/workspaces"), L("Activity", "/product/activity"), L("Sessions", "/product/sessions"), L("Moderation", "/product/moderation"), L("Discord bot", "/product/discord-bot"), L("Applications", "/product/applications"), L("Ranking", "/product/ranking"), L("Selling", "/product/selling")] },
-      { title: "Explore", links: [L("Pricing", "/pricing"), L("Marketplace", "/marketplace"), L("Shops", "/shops"), L("Discovery", "/discovery"), L("Reviews", "/reviews")] },
-      { title: "Company", links: [L("Team", "/team"), L("Careers", "/careers"), L("Communities", "/communities"), L("Feedback", "/feedback"), L("Support Ocevia", "/support")] },
-      { title: "Resources", links: [L("Docs", "/docs"), L("Developer API", "/developers"), L("Status", "/status"), L("Contact", "/contact")] },
+      { title: "Company", links: [L("Team", "/team"), L("Careers", "/careers"), L("Communities", "/communities"), L("Reviews", "/reviews"), L("Feedback", "/feedback"), L("Support Ocevia", "/support")] },
+      { title: "Resources", links: [L("Docs", "/docs"), L("Developer API", "/developers"), L("Pricing", "/pricing"), L("Status", "/status"), L("Contact", "/contact")] },
       { title: "Legal", links: [L("Terms of Service", "/terms"), L("Privacy Policy", "/privacy"), L("Seller Terms", "/seller-terms"), L("Appeals", "/appeals")] },
     ],
     copyright: "© 2026 Ocevia. All rights reserved.",
@@ -175,14 +166,11 @@ export const pages: Record<string, PageData> = {
     { name: "Open Sea", price: "$0.00", description: "For large communities.", features: ["Everything in Harbor", "Ranking automation", "Developer API", "Priority support"] },
   ]},
 
-  marketplace: { kind: "cards", eyebrow: "Explore", title: "Marketplace", description: "Systems, models and assets for your experience.", search: true, note: "Sample listings. Replace with real products.", cards: [c("Ocevia Training Center", "Sample game template.", "Games"), c("Ocevia Staff UI", "Sample interface kit.", "Interface"), c("Ocevia Cafe Kit", "Sample building pack.", "Models"), c("Ocevia Queue System", "Sample script.", "Scripts"), c("Ocevia Uniform Pack", "Sample clothing set.", "Clothing"), c("Ocevia Logo Pack", "Sample graphics.", "Graphics")] },
-  shops: { kind: "cards", eyebrow: "Explore", title: "Shops", description: "Storefronts from creators on Ocevia.", search: true, note: "Sample shops. Replace with real ones.", cards: [c("Ocevia", "Sample storefront.", "6 listings", "/marketplace"), c("Ocevia", "Sample storefront.", "4 listings", "/marketplace"), c("Ocevia", "Sample storefront.", "2 listings", "/marketplace")] },
-  discovery: { kind: "cards", eyebrow: "Explore", title: "Find your people", description: "Browse Roblox communities that run on Ocevia.", search: true, note: "Sample communities. Replace with real ones.", cards: [c("Ocevia", "Sample cafe community.", "2.5K members"), c("Ocevia", "Sample airline community.", "1.2K members"), c("Ocevia", "Sample retail community.", "860 members"), c("Ocevia", "Sample hotel community.", "540 members"), c("Ocevia", "Sample roleplay community.", "320 members"), c("Ocevia", "Sample training community.", "275 members")] },
-  reviews: { kind: "cards", eyebrow: "Explore", title: "In their words", description: "What community owners say about Ocevia.", note: "These are empty slots for real reviews as they come in.", cards: [c("Review slot", "A real review from a community owner goes here."), c("Review slot", "A real review from a community owner goes here."), c("Review slot", "A real review from a community owner goes here.")] },
+  reviews: { kind: "cards", eyebrow: "Company", title: "In their words", description: "What community owners say about Ocevia.", note: "These are empty slots for real reviews as they come in.", cards: [c("Review slot", "A real review from a community owner goes here."), c("Review slot", "A real review from a community owner goes here."), c("Review slot", "A real review from a community owner goes here.")] },
 
   team: { kind: "cards", eyebrow: "Company", title: "The crew", description: "The people who build and look after Ocevia.", cards: [c("Your name", "Add a short bio.", "Founder"), c("Teammate", "Add a short bio.", "Development"), c("Teammate", "Add a short bio.", "Support")] },
   careers: { kind: "cards", eyebrow: "Company", title: "Build Ocevia with us", description: "Sample roles. Edit or remove them to match who you're hiring.", cards: [c("Developer", "Help build the platform.", "Remote", "/contact"), c("Designer", "Shape how Ocevia looks and feels.", "Remote", "/contact"), c("Community support", "Help owners get set up.", "Remote", "/contact")] },
-  communities: { kind: "cards", eyebrow: "Company", title: "At home on Ocevia", description: "Groups that run their community here.", note: "Sample entries. Replace with real groups.", cards: [c("Ocevia", "Sample community.", "2.5K members", "/discovery"), c("Ocevia", "Sample community.", "1.2K members", "/discovery"), c("Ocevia", "Sample community.", "860 members", "/discovery")] },
+  communities: { kind: "cards", eyebrow: "Company", title: "At home on Ocevia", description: "Groups that run their community here.", note: "Sample entries. Replace with real groups.", cards: [c("Ocevia", "Sample community.", "2.5K members"), c("Ocevia", "Sample community.", "1.2K members"), c("Ocevia", "Sample community.", "860 members")] },
   feedback: { kind: "form", eyebrow: "Company", title: "What should we build next?", description: "Ideas, bugs and small annoyances are all welcome.", fields: [name, email, { label: "Your idea", type: "textarea" }], submit: "Send feedback" },
   support: { kind: "cards", eyebrow: "Company", title: "Support Ocevia", description: "A few ways to help us keep going.", cards: [c("Upgrade your plan", "Paid plans fund development.", undefined, "/pricing"), c("Share an idea", "Tell us what would make Ocevia better.", undefined, "/feedback"), c("Get in touch", "Sponsorships and partnerships.", undefined, "/contact")] },
 

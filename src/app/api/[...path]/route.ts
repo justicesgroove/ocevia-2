@@ -3,6 +3,8 @@ import { NextResponse } from "next/server"
 import * as rNotifAdmin from "@/server/api/admin/notifications"
 import * as rNotifAdminId from "@/server/api/admin/notifications/_id"
 import * as rNotif from "@/server/api/notifications"
+import * as rBeat from "@/server/api/bot/heartbeat"
+import * as rPublic from "@/server/api/public-status"
 import * as rLookup from "@/server/api/admin/workspaces/lookup"
 import * as rPlan from "@/server/api/admin/workspaces/plan"
 import * as rRoles from "@/server/api/workspaces/roles"
@@ -40,6 +42,8 @@ const routes: [string[], Mod][] = [
   [["admin", "notifications"], rNotifAdmin as unknown as Mod],
   [["admin", "notifications", ":id"], rNotifAdminId as unknown as Mod],
   [["notifications"], rNotif as unknown as Mod],
+  [["bot", "heartbeat"], rBeat as unknown as Mod],
+  [["public-status"], rPublic as unknown as Mod],
   [["workspaces", "roles"], rRoles as unknown as Mod],
   [["admin", "workspaces", "lookup"], rLookup as unknown as Mod],
   [["admin", "team", "refresh"], r0 as unknown as Mod],
