@@ -1,6 +1,7 @@
 import { cookies } from "next/headers"
 import { SignJWT, jwtVerify } from "jose"
 import { env, isProd } from "./env"
+import { freshSession } from "./live-profiles"
 
 export const SESSION_COOKIE = "ocevia_session"
 const MAX_AGE = 60 * 60 * 8
@@ -27,7 +28,7 @@ export async function getSession(): Promise<Session | null> {
   try {
     const { payload } = await jwtVerify(token, key(), { algorithms: ["HS256"] })
     if (payload.adm !== true || !payload.sub) return null
-    return { id: payload.sub, name: String(payload.n ?? "Admin"), avatar: payload.a ? String(payload.a) : undefined }
+    return await freshSession({ id: payload.sub, name: String(payload.n ?? "Admin"), avatar: payload.a ? String(payload.a) : undefined })
   } catch {
     return null
   }

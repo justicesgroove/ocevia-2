@@ -3,6 +3,7 @@ import { limits, teams } from "@/config/team"
 import { audit } from "@/lib/audit"
 import { guard, json } from "@/lib/guard"
 import { buildMember } from "@/lib/members"
+import { freshMembers } from "@/lib/live-profiles"
 import { listMembers, saveMember } from "@/lib/store"
 import { parseInput } from "@/lib/team-input"
 
@@ -10,7 +11,7 @@ const teamLabel = (id: string) => teams.find(t => t.id === id)?.label ?? id
 
 export async function GET(req: Request) {
   const g = await guard(req); if ("res" in g) return g.res
-  return json({ members: await listMembers() })
+  return json({ members: await freshMembers(await listMembers()) })
 }
 
 export async function POST(req: Request) {

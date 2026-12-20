@@ -115,7 +115,7 @@ export function NewWorkspace({ account, discordStatus }: { account: Account; dis
     if (step !== 2 || !groupId) return
     setRoles(null); setErr("")
     call<{ roles: Role[] }>("GET", `/api/workspaces/roles?groupId=${groupId}`).then(j => {
-      setRoles(j.roles); setRoleIds(cur => { const keep = cur.filter(id => j.roles.some(r => r.id === id)); return keep.length ? keep : j.roles.filter(r => r.rank >= workspacesConfig.minRank).map(r => r.id) })
+      setRoles(j.roles); setRoleIds(cur => { const keep = cur.filter(id => j.roles.some(r => r.id === id)); return keep })
     }).catch(e => { setErr(e.message); setRoles([]) })
   }, [step, groupId])
   const toggleRole = (id: number) => setRoleIds(c => (c.includes(id) ? c.filter(x => x !== id) : [...c, id]))
@@ -158,7 +158,7 @@ export function NewWorkspace({ account, discordStatus }: { account: Account; dis
       <Stepper step={step} />
 
       {step === 0 && (
-        <StepCard title="Choose a Roblox group" desc="Select the group you want to set up. You must be an admin or owner."
+        <StepCard title="Choose a Roblox group" desc="Select the group you want to set up. Only the group owner can do this."
           footer={<Button size="lg" disabled={!group} onClick={() => go(1)}>Continue<ChevronRight aria-hidden /></Button>}>
           <div className="relative">
             <Search aria-hidden className="pointer-events-none absolute left-5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
@@ -174,7 +174,7 @@ export function NewWorkspace({ account, discordStatus }: { account: Account; dis
                   return (
                     <li key={g.id}><Row selected={groupId === g.id} disabled={off} onClick={() => setGroupId(g.id)}
                       tile={<GroupTile name={g.name} icon={g.icon} className="size-12 text-lg" />} title={g.name}
-                      note={g.taken ? "Already has an Ocevia workspace" : !g.eligible ? `${g.role} · admin or owner required` : undefined}
+                      note={g.taken ? "Already has an Ocevia workspace" : !g.eligible ? `${g.role} · only the group owner can set this up` : undefined}
                       meta={<><span className="inline-flex items-center gap-1.5"><Users aria-hidden className="size-3.5" />{g.members.toLocaleString()}</span><span>{g.role}</span></>} /></li>
                   )
                 })}
@@ -227,7 +227,7 @@ export function NewWorkspace({ account, discordStatus }: { account: Account; dis
                       className={cn("flex w-full items-center gap-4 rounded-2xl border p-3.5 text-left transition-colors focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none", on ? "border-brand/55 bg-primary/35" : "bg-background/40 hover:border-brand/30 hover:bg-white/[0.03]")}>
                       <span className={cn("grid size-6 shrink-0 place-items-center rounded-lg border", on && "border-brand bg-brand text-black")}>{on && <Check aria-hidden className="size-3.5" />}</span>
                       <span className="min-w-0 flex-1"><span className="block truncate text-[15px] font-semibold tracking-[-0.02em]">{r.name}</span>
-                        <span className="text-[13px] text-muted-foreground">Rank {r.rank}{r.rank >= 255 ? " · Owner" : ""} · {r.members.toLocaleString()} member{r.members === 1 ? "" : "s"}</span></span>
+                        <span className="text-[13px] text-muted-foreground">Rank {r.rank} · {r.members.toLocaleString()} member{r.members === 1 ? "" : "s"}</span></span>
                     </button>
                   </li>) })}
               </ul>

@@ -10,6 +10,7 @@ export type Workspace = {
   ownerRobloxId: number
   group: { id: number; name: string; icon?: string; members: number }
   role: { name: string; rank: number }
+  isGroupOwner?: boolean // set when the creator was confirmed as the group's owner
   discord?: { id: string; name: string; icon?: string }
   portalRoles?: { id: number; name: string; rank: number }[] // ranks that may open the portal (the owner always can)
   apiKey?: string // sealed
@@ -21,7 +22,7 @@ export type Workspace = {
 export type WorkspaceView = Omit<Workspace, "apiKey" | "ownerRobloxId"> & { hasKey: boolean; isOwner: boolean }
 export const toView = (w: Workspace): WorkspaceView => {
   const { apiKey, ownerRobloxId, ...rest } = w; void ownerRobloxId
-  return { ...rest, hasKey: !!apiKey, isOwner: w.role.rank >= 255 }
+  return { ...rest, hasKey: !!apiKey, isOwner: w.isGroupOwner ?? w.role.rank >= 255 }
 }
 
 export const listWorkspaces = async (ownerId: number) =>

@@ -1,6 +1,7 @@
 import { cookies } from "next/headers"
 import { SignJWT, jwtVerify } from "jose"
 import { env, isProd } from "./env"
+import { freshAccount } from "./live-profiles"
 
 export const USER_COOKIE = "ocevia_user"
 const MAX_AGE = 60 * 60 * 24 * 30
@@ -27,7 +28,7 @@ export async function getUserSession(): Promise<Account | null> {
   try {
     const { payload } = await jwtVerify(token, key(), { algorithms: ["HS256"] })
     if (payload.u !== 1 || !payload.r) return null
-    return { roblox: payload.r as Account["roblox"], discord: payload.d as Account["discord"] | undefined }
+    return await freshAccount({ roblox: payload.r as Account["roblox"], discord: payload.d as Account["discord"] | undefined })
   } catch { return null }
 }
 

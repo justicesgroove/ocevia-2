@@ -1,6 +1,6 @@
 import { env } from "./env"
 
-export type UserGroup = { id: number; name: string; members: number; role: string; rank: number; icon?: string }
+export type UserGroup = { id: number; name: string; members: number; role: string; rank: number; icon?: string; isOwner: boolean }
 const RBX = /^https:\/\/[a-z0-9.-]+\.rbxcdn\.com\//i
 const t = () => AbortSignal.timeout(8000)
 
@@ -9,8 +9,17 @@ export async function userGroups(userId: number): Promise<UserGroup[]> {
   const r = await fetch(`${env.robloxGroups()}/v2/users/${userId}/groups/roles?includeLocked=false`, { cache: "no-store", signal: t() })
   if (!r.ok) throw new Error(`Roblox ${r.status}`)
   const j = (await r.json()) as { data?: { group: { id: number; name: string; memberCount?: number }; role: { name: string; rank: number } }[] }
-  const groups: UserGroup[] = (j.data ?? []).map(d => ({ id: d.group.id, name: d.group.name, members: d.group.memberCount ?? 0, role: d.role.name, rank: d.role.rank }))
+  const groups: UserGroup[] = (j.data ?? []).map(d => ({ id: d.group.id, name: d.group.name, members: d.group.memberCount ?? 0, role: d.role.name, rank: d.role.rank, isOwner: false }))
   if (groups.length) {
+    // The real owner comes from the group itself. A rank number says nothing about who owns it.
+    for (let i = 0; i < groups.length; i += 100) {
+      const chunk = groups.slice(i, i + 100)
+      const or = await fetch(`${env.robloxGroups()}/v2/groups?groupIds=${chunk.map(g => g.id).join(",")}`, { cache: "no-store", signal: t() })
+      if (!or.ok) throw new Error(`Roblox ${or.status}`)
+      const oj = (await or.json()) as { data?: { id: number; owner?: { id: number; type?: string } | null }[] }
+      const owners = new Map((oj.data ?? []).map(d => [d.id, d.owner?.id]))
+      for (const g of chunk) g.isOwner = owners.get(g.id) === userId
+    }
     try {
       const ir = await fetch(`${env.robloxThumbs()}/v1/groups/icons?groupIds=${groups.map(g => g.id).join(",")}&size=150x150&format=Png&isCircular=false`, { cache: "no-store", signal: t() })
       if (ir.ok) {
@@ -37,10 +46,10 @@ export async function verifyKey(groupId: number, apiKey: string): Promise<KeyChe
 }
 
 export type GroupRole = { id: number; name: string; rank: number; members: number }
-/** Ranks in a group, without the Guest rank. Public Roblox data. */
+/** Every rank in a group, Guest included. Public Roblox data. */
 export async function groupRoles(groupId: number): Promise<GroupRole[]> {
   const r = await fetch(`${env.robloxGroups()}/v1/groups/${groupId}/roles`, { cache: "no-store", signal: t() })
   if (!r.ok) throw new Error(`Roblox ${r.status}`)
   const j = (await r.json()) as { roles?: { id: number; name: string; rank: number; memberCount?: number }[] }
-  return (j.roles ?? []).filter(x => x.rank > 0).map(x => ({ id: x.id, name: x.name, rank: x.rank, members: x.memberCount ?? 0 })).sort((a, b) => b.rank - a.rank)
+  return (j.roles ?? []).map(x => ({ id: x.id, name: x.name, rank: x.rank, members: x.memberCount ?? 0 })).sort((a, b) => b.rank - a.rank)
 }

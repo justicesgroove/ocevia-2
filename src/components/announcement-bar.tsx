@@ -2,9 +2,10 @@
 import { unstable_cache } from "next/cache"
 import { Megaphone } from "lucide-react"
 import { listAnnouncements } from "@/lib/store"
+import { freshActors } from "@/lib/live-profiles"
 
 // Refreshes within a minute on its own, and instantly when an admin posts or removes one.
-const load = unstable_cache(async () => { try { return await listAnnouncements() } catch { return [] } }, ["announcements"], { tags: ["announcements"], revalidate: 60 })
+const load = unstable_cache(async () => { try { return await freshActors(await listAnnouncements()) } catch { return [] } }, ["announcements"], { tags: ["announcements"], revalidate: 60 })
 
 /** Shown above the nav on every page until an admin removes it. */
 export async function AnnouncementBar() {

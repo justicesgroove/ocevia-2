@@ -3,12 +3,13 @@ import { revalidatePath, revalidateTag } from "next/cache"
 import { audit } from "@/lib/audit"
 import { guard, json } from "@/lib/guard"
 import { listAnnouncements, saveAnnouncement } from "@/lib/store"
+import { freshActors } from "@/lib/live-profiles"
 import { announcementLimits } from "@/config/announcements"
 
 
 export async function GET(req: Request) {
   const g = await guard(req); if ("res" in g) return g.res
-  try { return json({ announcements: await listAnnouncements() }) } catch (e) { return json({ error: e instanceof Error ? e.message : "Something went wrong." }, 500) }
+  try { return json({ announcements: await freshActors(await listAnnouncements()) }) } catch (e) { return json({ error: e instanceof Error ? e.message : "Something went wrong." }, 500) }
 }
 
 export async function POST(req: Request) {

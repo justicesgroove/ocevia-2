@@ -24,7 +24,6 @@ export const accountCopy = {
 export const workspacesConfig = {
   plan: "Shore", // the free plan
   maxPerPerson: 5,
-  minRank: 200, // Roblox group rank needed to set up a workspace (255 = owner)
   allowSkip: true, // shows "Skip For Now" on the setup steps, handy while testing
 }
 export const workspacesCopy = {

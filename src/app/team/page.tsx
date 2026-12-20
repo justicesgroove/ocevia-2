@@ -7,6 +7,7 @@ import { Badge, CellGrid, Frame, cell, display } from "@/components/frame"
 import { Reveal, RevealText } from "@/components/reveal"
 import { TeamCard } from "@/components/team-card"
 import { listMembers } from "@/lib/store"
+import { freshMembers } from "@/lib/live-profiles"
 import { ClosingCta } from "@/components/sections/closing-cta"
 import { cn } from "@/lib/utils"
 
@@ -14,7 +15,7 @@ export const metadata: Metadata = { title: `Team · ${site.name}`, description: 
 // Refreshes within 5 minutes on its own, and instantly when an admin saves a change.
 export const revalidate = 300
 
-const load = unstable_cache(async () => { try { return await listMembers() } catch { return [] } }, ["team-members"], { tags: ["team"], revalidate: 300 })
+const load = unstable_cache(async () => { try { return await freshMembers(await listMembers()) } catch { return [] } }, ["team-members"], { tags: ["team"], revalidate: 300 })
 const rise = "animate-in fade-in slide-in-from-bottom-3 fill-mode-both duration-700 motion-reduce:animate-none"
 const glyph = { directory: Crown, management: Shield, crew: Heart } as const
 

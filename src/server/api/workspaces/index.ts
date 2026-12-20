@@ -15,7 +15,7 @@ export async function POST(req: Request) {
     if ((await listWorkspaces(g.account.roblox.id)).length >= workspacesConfig.maxPerPerson) return json({ error: `You can have up to ${workspacesConfig.maxPerPerson} workspaces.` }, 409)
     const group = (await userGroups(g.account.roblox.id)).find(x => x.id === groupId)
     if (!group) return json({ error: "You aren't a member of that group." }, 403)
-    if (group.rank < workspacesConfig.minRank) return json({ error: "You must be an admin or owner of that group." }, 403)
+    if (!group.isOwner) return json({ error: "Only the group owner can set up a workspace." }, 403)
     if ((await groupsTaken()).has(groupId)) return json({ error: "That group already has an Ocevia workspace." }, 409)
 
     let discord, botVerified = false
@@ -36,7 +36,7 @@ export async function POST(req: Request) {
       if (!k.ok) return json({ error: k.error }, 422)
       apiKey = seal(b.apiKey.trim())
     }
-    const ws = await saveWorkspace({ ownerRobloxId: g.account.roblox.id, group: { id: group.id, name: group.name, icon: group.icon, members: group.members }, role: { name: group.role, rank: group.rank }, discord, apiKey, botVerified, portalRoles })
+    const ws = await saveWorkspace({ ownerRobloxId: g.account.roblox.id, group: { id: group.id, name: group.name, icon: group.icon, members: group.members }, role: { name: group.role, rank: group.rank }, isGroupOwner: true, discord, apiKey, botVerified, portalRoles })
     return json({ workspace: toView(ws) }, 201)
   } catch (e) { return json({ error: e instanceof Error ? e.message : "Couldn't create the workspace." }, 500) }
 }
