@@ -11,7 +11,6 @@ export const metadata: Metadata = {
   metadataBase: new URL(site.url),
   title: site.meta.title,
   description: site.meta.description,
-  icons: { icon: site.logo },
 }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
