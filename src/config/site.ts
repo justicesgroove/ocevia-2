@@ -127,7 +127,7 @@ export const site = {
       { title: "Legal", links: [L("Terms of Service", "/terms"), L("Privacy Policy", "/privacy"), L("Seller Terms", "/seller-terms"), L("Appeals", "/appeals")] },
     ],
     copyright: "© 2026 Ocevia. All rights reserved.",
-    disclaimer: "Not affiliated with Roblox Corporation.",
+    disclaimer: "Not affiliated with Roblox Corporation. Ocevia was created by wqstcoast, dearsynn, & nokturnal.",
   },
 
   notFound: { code: "404", title: "You've drifted a little far.", description: "This page doesn't exist. Let's get you back home.", cta: L("Back to home", "/") },
