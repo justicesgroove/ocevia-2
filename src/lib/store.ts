@@ -63,9 +63,9 @@ import type { Announcement, LogEntry } from "./types"
 const A_KEY = "ocevia:announcements"
 const L_KEY = "ocevia:log"
 const DATA_FILE = path.join(process.cwd(), ".next", "ocevia-dev-data.json")
-type Data = { announcements: Record<string, Announcement>; log: LogEntry[] }
+type Data = { announcements: Record<string, Announcement>; log: LogEntry[]; docs: Record<string, Record<string, unknown>> }
 async function readData(): Promise<Data> {
-  try { return { announcements: {}, log: [], ...JSON.parse(await fs.readFile(DATA_FILE, "utf8")) } } catch { return { announcements: {}, log: [] } }
+  try { return { announcements: {}, log: [], docs: {}, ...JSON.parse(await fs.readFile(DATA_FILE, "utf8")) } } catch { return { announcements: {}, log: [], docs: {} } }
 }
 async function writeData(d: Data) { await fs.mkdir(path.dirname(DATA_FILE), { recursive: true }); await fs.writeFile(DATA_FILE, JSON.stringify(d)) }
 
@@ -102,4 +102,35 @@ export async function listLog(limit = 200): Promise<LogEntry[]> {
   if (kind === "kv") return ((await kv<string[]>(["LRANGE", L_KEY, 0, limit - 1])) ?? []).flatMap(s => { try { return [JSON.parse(s) as LogEntry] } catch { return [] } })
   if (kind === "file") return (await readData()).log.slice(0, limit)
   return []
+}
+
+/* ---------- generic documents (workspaces, cached Discord servers) ---------- */
+const DOC = (ns: string) => `ocevia:doc:${ns}`
+export async function docAll<T>(ns: string): Promise<T[]> {
+  const kind = storageKind()
+  if (kind === "kv") {
+    const flat = (await kv<string[]>(["HGETALL", DOC(ns)])) ?? [], out: T[] = []
+    for (let i = 1; i < flat.length; i += 2) { try { out.push(JSON.parse(flat[i])) } catch {} }
+    return out
+  }
+  if (kind === "file") return Object.values((await readData()).docs[ns] ?? {}) as T[]
+  return []
+}
+export async function docGet<T>(ns: string, id: string): Promise<T | null> {
+  const kind = storageKind()
+  if (kind === "kv") { const v = await kv<string | null>(["HGET", DOC(ns), id]); try { return v ? (JSON.parse(v) as T) : null } catch { return null } }
+  if (kind === "file") return ((await readData()).docs[ns]?.[id] as T | undefined) ?? null
+  return null
+}
+export async function docSet(ns: string, id: string, v: unknown) {
+  const kind = storageKind()
+  if (kind === "kv") await kv(["HSET", DOC(ns), id, JSON.stringify(v)])
+  else if (kind === "file") { const d = await readData(); (d.docs[ns] ??= {})[id] = v; await writeData(d) }
+  else throw new Error("Storage isn't connected yet.")
+}
+export async function docDel(ns: string, id: string) {
+  const kind = storageKind()
+  if (kind === "kv") await kv(["HDEL", DOC(ns), id])
+  else if (kind === "file") { const d = await readData(); delete d.docs[ns]?.[id]; await writeData(d) }
+  else throw new Error("Storage isn't connected yet.")
 }

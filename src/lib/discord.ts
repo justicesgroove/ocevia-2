@@ -7,10 +7,10 @@ export function avatarUrl(u: { id: string; avatar?: string | null }) {
   return `${env.discordCdn()}/embed/avatars/${Number((BigInt(u.id) >> BigInt(22)) % BigInt(6))}.png`
 }
 
-export function authorizeUrl(redirectUri: string, state: string, scope = "identify guilds") {
+export function authorizeUrl(redirectUri: string, state: string, scope = "identify guilds", prompt = "none") {
   const q = new URLSearchParams({
     client_id: env.clientId(), response_type: "code", redirect_uri: redirectUri,
-    scope, state, prompt: "none",
+    scope, state, prompt,
   })
   return `${env.discordAuthorize()}?${q}`
 }
@@ -37,7 +37,7 @@ export async function fetchIdentity(token: string) {
   const h = { Authorization: `Bearer ${token}` }
   const [user, guilds] = await Promise.all([
     dj<DiscordUser>(`${env.discordApi()}/users/@me`, { headers: h }),
-    dj<{ id: string; owner?: boolean; permissions?: string }[]>(`${env.discordApi()}/users/@me/guilds`, { headers: h }),
+    dj<{ id: string; name?: string; icon?: string | null; owner?: boolean; permissions?: string }[]>(`${env.discordApi()}/users/@me/guilds`, { headers: h }),
   ])
   return { user, guilds }
 }
@@ -73,4 +73,36 @@ export async function lookupDiscord(raw: string): Promise<DiscordLookup> {
   } catch {
     return { ok: false, error: "Couldn't reach Discord. Check the bot token, server ID and Server Members Intent on the Connections tab." }
   }
+}
+
+/* ---------- servers a person can add Ocevia to ---------- */
+export type ManagedGuild = { id: string; name: string; icon?: string; owner: boolean }
+const MANAGE_GUILD = BigInt(0x20), ADMINISTRATOR = BigInt(0x8)
+
+/** Servers where the person is the owner or can manage the server. */
+export function manageableGuilds(list: { id: string; name?: string; icon?: string | null; owner?: boolean; permissions?: string }[]): ManagedGuild[] {
+  const out: ManagedGuild[] = []
+  for (const g of list) {
+    let can = !!g.owner
+    try { const p = BigInt(g.permissions ?? "0"); can = can || (p & (MANAGE_GUILD | ADMINISTRATOR)) !== BigInt(0) } catch {}
+    if (can) out.push({ id: g.id, name: g.name ?? "Unnamed server", icon: g.icon ? `${env.discordCdn()}/icons/${g.id}/${g.icon}.png?size=128` : undefined, owner: !!g.owner })
+  }
+  return out.sort((a, b) => Number(b.owner) - Number(a.owner) || a.name.localeCompare(b.name))
+}
+
+/** Asks Discord whether the Ocevia bot is a member of a server. Returns null when no bot token is configured. */
+export async function botInGuild(guildId: string): Promise<boolean | null> {
+  if (!env.botToken() || !/^\d{1,25}$/.test(guildId)) return null
+  try {
+    const r = await fetch(`${env.discordApi()}/guilds/${guildId}`, { headers: { Authorization: `Bot ${env.botToken()}` }, cache: "no-store", signal: AbortSignal.timeout(8000) })
+    return r.ok
+  } catch { return null }
+}
+
+// View Channels + Send Messages + Embed Links + Read Message History + Manage Nicknames + Manage Roles
+const BOT_PERMISSIONS = 1024 + 2048 + 16384 + 65536 + 134217728 + 268435456
+export function botInviteUrl(guildId: string) {
+  if (!env.clientId()) return ""
+  const q = new URLSearchParams({ client_id: env.clientId(), scope: "bot applications.commands", permissions: String(BOT_PERMISSIONS), guild_id: guildId, disable_guild_select: "true" })
+  return `${env.discordAuthorize()}?${q}`
 }

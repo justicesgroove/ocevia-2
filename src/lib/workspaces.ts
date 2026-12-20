@@ -1,0 +1,43 @@
+import { randomInt } from "crypto"
+import { workspacesConfig } from "@/config/account"
+import { docAll, docDel, docGet, docSet } from "./store"
+import type { ManagedGuild } from "./discord"
+
+const NS = "workspaces", DG = "dguilds"
+
+export type Workspace = {
+  id: string
+  ownerRobloxId: number
+  group: { id: number; name: string; icon?: string; members: number }
+  role: { name: string; rank: number }
+  discord?: { id: string; name: string; icon?: string }
+  apiKey?: string // sealed
+  botVerified: boolean
+  plan: string
+  createdAt: number
+}
+/** What the browser gets. Never includes the API key. */
+export type WorkspaceView = Omit<Workspace, "apiKey" | "ownerRobloxId"> & { hasKey: boolean; isOwner: boolean }
+export const toView = (w: Workspace): WorkspaceView => {
+  const { apiKey, ownerRobloxId, ...rest } = w; void ownerRobloxId
+  return { ...rest, hasKey: !!apiKey, isOwner: w.role.rank >= 255 }
+}
+
+export const listWorkspaces = async (ownerId: number) =>
+  (await docAll<Workspace>(NS)).filter(w => w.ownerRobloxId === ownerId).sort((a, b) => a.createdAt - b.createdAt)
+export const getWorkspace = (id: string) => docGet<Workspace>(NS, id)
+export const deleteWorkspace = (id: string) => docDel(NS, id)
+export const groupsTaken = async () => new Set((await docAll<Workspace>(NS)).map(w => w.group.id))
+
+export async function saveWorkspace(w: Omit<Workspace, "id" | "createdAt" | "plan">) {
+  const all = await docAll<Workspace>(NS), ids = new Set(all.map(x => x.id))
+  let id = ""
+  do { id = String(randomInt(100000, 1000000)) } while (ids.has(id))
+  const ws: Workspace = { ...w, id, plan: workspacesConfig.plan, createdAt: Date.now() }
+  await docSet(NS, id, ws)
+  return ws
+}
+
+/** Discord servers cached when a person connects Discord. */
+export const saveGuilds = (robloxId: number, guilds: ManagedGuild[]) => docSet(DG, String(robloxId), { at: Date.now(), guilds })
+export const loadGuilds = async (robloxId: number) => (await docGet<{ at: number; guilds: ManagedGuild[] }>(DG, String(robloxId))) ?? null

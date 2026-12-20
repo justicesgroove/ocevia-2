@@ -21,8 +21,14 @@ export const accountCopy = {
 }
 
 /** What the /workspaces dashboard shows until real workspaces and plans exist. */
-export const workspacesCopy = {
+export const workspacesConfig = {
   plan: "Shore", // the free plan
+  maxPerPerson: 5,
+  minRank: 200, // Roblox group rank needed to set up a workspace (255 = owner)
+  allowSkip: true, // shows "Skip For Now" on the setup steps, handy while testing
+}
+export const workspacesCopy = {
+  plan: workspacesConfig.plan,
   createLabel: "Create Ocevia Workspace",
   emptyTitle: "No workspaces yet",
   emptyText: "When you create or join a workspace, it will show up here.",
