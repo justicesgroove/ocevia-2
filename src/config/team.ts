@@ -12,8 +12,8 @@ export const badges: { id: string; label: string; icon: string; tone: string }[]
   { id: "MT", label: "Management Team", icon: "briefcase", tone: "#ffbb9c" },
   { id: "M", label: "Moderation", icon: "shield", tone: "#c87fff" },
   { id: "S", label: "Support", icon: "lifebuoy", tone: "#a4ff9f" },
-  { id: "P", label: "Affiliate Representative", icon: "handshake", tone: "#c8a0ff" },
-  { id: "E", label: "Early Supporter", icon: "sparkles", tone: "#d9c27a" },
+  { id: "R", label: "Relations", icon: "handshake", tone: "#c8a0ff" },
+  { id: "T", label: "Product Tester", icon: "sparkles", tone: "#d9c27a" },
 ]
 
 export const teamPage = {
