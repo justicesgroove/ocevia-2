@@ -2,12 +2,13 @@
 /* eslint-disable @next/next/no-img-element */
 import { useCallback, useEffect, useMemo, useState } from "react"
 import Link from "next/link"
-import { AlertCircle, ArrowDown, ArrowUp, Check, CheckCircle2, ExternalLink, Loader2, Pencil, Plus, RefreshCw, Trash2, UserPlus, Users, XCircle, Plug, LogOut, Megaphone, ScrollText } from "lucide-react"
+import { AlertCircle, ArrowDown, ArrowUp, Check, CheckCircle2, ExternalLink, Loader2, Pencil, Plus, RefreshCw, Trash2, UserPlus, Users, XCircle, Plug, LogOut, Megaphone, ScrollText, Building2, BarChart3, Activity, KeyRound } from "lucide-react"
 import { badges as catalog, limits, teams } from "@/config/team"
 import { icon } from "@/components/icons"
 import { Avatar, Badges } from "@/components/team-card"
 import { DiscordIcon, RobloxIcon } from "@/components/brand-icons"
 import { Button } from "@/components/ui/button"
+import { ActivityPanel, LookupPanel, SecurityPanel, ToolsPanel } from "@/components/admin/panels"
 import { AnnouncementsPanel } from "@/components/admin/announcements-panel"
 import { LogbookPanel } from "@/components/admin/logbook-panel"
 import { adminApi } from "@/components/admin/shared"
@@ -21,12 +22,18 @@ type Check = { id: string; label: string; ok: boolean; detail: string }
 type Form = { id?: string; discord: string; roblox: string; team: TeamId; description: string; badges: string[] }
 const blank: Form = { discord: "", roblox: "", team: "crew", description: "", badges: [] }
 
+type Tab = "staff" | "announcements" | "lookup" | "tools" | "activity" | "security" | "logbook" | "connections"
+const tabs: readonly (readonly [Tab, string, typeof Users])[] = [
+  ["staff", "Team Management", Users], ["announcements", "Announcements", Megaphone], ["lookup", "Workspace Lookup", Building2], ["tools", "Tools", BarChart3],
+  ["activity", "My Activity", Activity], ["security", "Security", KeyRound], ["logbook", "Logbook", ScrollText], ["connections", "Connections", Plug],
+]
+
 const api = adminApi
 
 const field = "h-10 w-full rounded-lg border bg-background px-3 text-sm outline-none transition-colors placeholder:text-muted-foreground/60 focus-visible:border-brand/50 focus-visible:ring-[3px] focus-visible:ring-ring/30"
 
 export function AdminDashboard({ session, initial, storage, storageError }: { session: Session; initial: Member[]; storage: "kv" | "file" | "none"; storageError: string }) {
-  const [tab, setTab] = useState<"staff" | "announcements" | "logbook" | "connections">("staff")
+  const [tab, setTab] = useState<Tab>("staff")
   const [members, setMembers] = useState(initial)
   const [notice, setNotice] = useState<{ ok: boolean; text: string } | null>(storageError ? { ok: false, text: storageError } : null)
   const [busy, setBusy] = useState<string | null>(null)
@@ -53,6 +60,7 @@ export function AdminDashboard({ session, initial, storage, storageError }: { se
     setMembers(j.members); say(true, `Refreshed ${j.updated} profile${j.updated === 1 ? "" : "s"} from Discord and Roblox.`)
   })
 
+  const me = members.find(m => m.discord.id === session.id)
   const groups = useMemo(() => teams.map(t => ({ ...t, people: members.filter(m => m.team === t.id) })), [members])
 
   return (
@@ -60,8 +68,8 @@ export function AdminDashboard({ session, initial, storage, storageError }: { se
       <div className="mx-auto max-w-[74rem]">
         <header className="flex flex-col gap-5 border-b pb-7 md:flex-row md:items-end md:justify-between">
           <div>
-            <p className="text-[13px] text-muted-foreground">Admin desk</p>
-            <h1 className="mt-1 text-3xl font-medium tracking-[-0.04em] md:text-4xl">{({ staff: "Team Management", announcements: "Announcements", logbook: "Logbook", connections: "Connections" } as const)[tab]}</h1>
+            <p className="text-[13px] text-muted-foreground">Admin desk{me && <> · {teams.find(t => t.id === me.team)?.label}</>}</p>
+            <h1 className="mt-1 text-3xl font-medium tracking-[-0.04em] md:text-4xl">{tabs.find(t => t[0] === tab)?.[1]}</h1>
           </div>
           <div className="flex items-center gap-3">
             <div className="flex items-center gap-2.5 rounded-full border py-1.5 pl-1.5 pr-4 text-[13px]">
@@ -74,10 +82,10 @@ export function AdminDashboard({ session, initial, storage, storageError }: { se
           </div>
         </header>
 
-        <div role="tablist" aria-label="Admin sections" className="mt-6 flex gap-1.5 overflow-x-auto pb-1">
-          {([["staff", "Team Management", Users], ["announcements", "Announcements", Megaphone], ["logbook", "Logbook", ScrollText], ["connections", "Connections", Plug]] as const).map(([id, label, I]) => (
+        <div role="tablist" aria-label="Admin sections" className="mt-6 flex gap-1.5 overflow-x-auto pb-1 [scrollbar-width:none]">
+          {tabs.map(([id, label, I]) => (
             <button key={id} role="tab" aria-selected={tab === id} onClick={() => { setTab(id); setNotice(null) }}
-              className={cn("inline-flex h-10 shrink-0 items-center gap-2 rounded-lg border px-4 text-sm transition-colors", tab === id ? "border-brand/35 bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground")}>
+              className={cn("inline-flex h-10 shrink-0 items-center gap-2 rounded-full border px-4 text-sm transition-colors", tab === id ? "border-brand/35 bg-primary text-primary-foreground" : "text-muted-foreground hover:border-brand/25 hover:text-foreground")}>
               <I aria-hidden className="size-4" />{label}
             </button>
           ))}
@@ -89,7 +97,7 @@ export function AdminDashboard({ session, initial, storage, storageError }: { se
           </p>
         )}
 
-        {tab === "announcements" ? <AnnouncementsPanel session={session} /> : tab === "logbook" ? <LogbookPanel /> : tab === "staff" ? (
+        {tab === "announcements" ? <AnnouncementsPanel session={session} /> : tab === "lookup" ? <LookupPanel /> : tab === "tools" ? <ToolsPanel members={members} /> : tab === "activity" ? <ActivityPanel session={session} /> : tab === "security" ? <SecurityPanel /> : tab === "logbook" ? <LogbookPanel /> : tab === "staff" ? (
           <div className="mt-6">
             {storage === "none" && (
               <p className="mb-5 rounded-lg border border-[#e7c76a]/30 bg-[#e7c76a]/10 px-4 py-3 text-sm text-[#ecd58f]">Team storage isn&apos;t connected, so changes can&apos;t be saved yet. Open the Connections tab to finish setup.</p>
