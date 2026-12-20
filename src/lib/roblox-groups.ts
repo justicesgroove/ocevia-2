@@ -35,3 +35,12 @@ export async function verifyKey(groupId: number, apiKey: string): Promise<KeyChe
     return { ok: false, error: `Roblox returned an unexpected answer (${r.status}). Try again in a moment.` }
   } catch { return { ok: false, error: "Couldn't reach Roblox. Try again in a moment." } }
 }
+
+export type GroupRole = { id: number; name: string; rank: number; members: number }
+/** Ranks in a group, without the Guest rank. Public Roblox data. */
+export async function groupRoles(groupId: number): Promise<GroupRole[]> {
+  const r = await fetch(`${env.robloxGroups()}/v1/groups/${groupId}/roles`, { cache: "no-store", signal: t() })
+  if (!r.ok) throw new Error(`Roblox ${r.status}`)
+  const j = (await r.json()) as { roles?: { id: number; name: string; rank: number; memberCount?: number }[] }
+  return (j.roles ?? []).filter(x => x.rank > 0).map(x => ({ id: x.id, name: x.name, rank: x.rank, members: x.memberCount ?? 0 })).sort((a, b) => b.rank - a.rank)
+}

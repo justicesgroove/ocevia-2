@@ -14,9 +14,10 @@ import type { Account } from "@/lib/user-session"
 type Group = { id: number; name: string; members: number; role: string; rank: number; icon?: string; eligible: boolean; taken: boolean }
 type Server = { id: string; name: string; icon?: string; owner: boolean }
 type Servers = { linked: boolean; discord?: string; needsRefresh?: boolean; servers: Server[] }
+type Role = { id: number; name: string; rank: number; members: number }
 type Bot = { inviteUrl: string; checkable: boolean; present: boolean }
 
-const STEPS = ["Choose group", "Discord server", "API key", "Invite bot"]
+const STEPS = ["Choose group", "Discord server", "Ranks", "API key", "Invite bot"]
 const STORE = "ocevia.workspace-setup"
 const input = "h-12 w-full rounded-full border bg-background px-5 text-sm outline-none transition-colors placeholder:text-muted-foreground/60 focus-visible:border-brand/50 focus-visible:ring-[3px] focus-visible:ring-ring/30"
 
@@ -86,6 +87,8 @@ export function NewWorkspace({ account, discordStatus }: { account: Account; dis
   const [guildId, setGuildId] = useState<string | null>(null)
   const [apiKey, setApiKey] = useState("")
   const [bot, setBot] = useState<Bot | null>(null)
+  const [roles, setRoles] = useState<Role[] | null>(null)
+  const [roleIds, setRoleIds] = useState<number[]>([])
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState("")
   const [ready, setReady] = useState(false)
@@ -93,28 +96,36 @@ export function NewWorkspace({ account, discordStatus }: { account: Account; dis
   // Come back to where you were (Discord sign-in leaves the page and returns).
   useEffect(() => {
     try {
-      const s = JSON.parse(sessionStorage.getItem(STORE) ?? "null") as { step: number; groupId: number | null; guildId: string | null } | null
-      if (s) { setStep(Math.min(Math.max(s.step, 0), 3)); setGroupId(s.groupId); setGuildId(s.guildId) }
+      const s = JSON.parse(sessionStorage.getItem(STORE) ?? "null") as { step: number; groupId: number | null; guildId: string | null; roleIds?: number[] } | null
+      if (s) { setStep(Math.min(Math.max(s.step, 0), 4)); setGroupId(s.groupId); setGuildId(s.guildId); setRoleIds(s.roleIds ?? []) }
     } catch {}
     if (discordStatus) window.history.replaceState(null, "", "/workspaces/new")
     setReady(true)
   }, [discordStatus])
-  useEffect(() => { if (ready) try { sessionStorage.setItem(STORE, JSON.stringify({ step, groupId, guildId })) } catch {} }, [ready, step, groupId, guildId])
+  useEffect(() => { if (ready) try { sessionStorage.setItem(STORE, JSON.stringify({ step, groupId, guildId, roleIds })) } catch {} }, [ready, step, groupId, guildId, roleIds])
 
   useEffect(() => { call<{ groups: Group[] }>("GET", "/api/workspaces/groups").then(j => setGroups(j.groups)).catch(e => { setGroupErr(e.message); setGroups([]) }) }, [])
-  useEffect(() => { if ((step === 1 || step === 3) && !servers) call<Servers>("GET", "/api/workspaces/servers").then(setServers).catch(e => { setErr(e.message); setServers({ linked: false, servers: [] }) }) }, [step, servers])
+  useEffect(() => { if ((step === 1 || step === 4) && !servers) call<Servers>("GET", "/api/workspaces/servers").then(setServers).catch(e => { setErr(e.message); setServers({ linked: false, servers: [] }) }) }, [step, servers])
   useEffect(() => {
-    if (step !== 3 || !guildId) return
+    if (step !== 4 || !guildId) return
     setBot(null); call<Bot>("GET", `/api/workspaces/bot?guildId=${guildId}`).then(setBot).catch(e => setErr(e.message))
   }, [step, guildId])
 
-    const group = groups?.find(g => g.id === groupId) ?? null
+    useEffect(() => {
+    if (step !== 2 || !groupId) return
+    setRoles(null); setErr("")
+    call<{ roles: Role[] }>("GET", `/api/workspaces/roles?groupId=${groupId}`).then(j => {
+      setRoles(j.roles); setRoleIds(cur => { const keep = cur.filter(id => j.roles.some(r => r.id === id)); return keep.length ? keep : j.roles.filter(r => r.rank >= workspacesConfig.minRank).map(r => r.id) })
+    }).catch(e => { setErr(e.message); setRoles([]) })
+  }, [step, groupId])
+  const toggleRole = (id: number) => setRoleIds(c => (c.includes(id) ? c.filter(x => x !== id) : [...c, id]))
+  const group = groups?.find(g => g.id === groupId) ?? null
   useEffect(() => { if (ready && groups && step > 0 && !group) setStep(0) }, [ready, groups, step, group])
   const server = servers?.servers.find(s => s.id === guildId) ?? null
   const shown = useMemo(() => (groups ?? []).filter(g => g.name.toLowerCase().includes(q.trim().toLowerCase())).sort((a, b) => Number(b.eligible && !b.taken) - Number(a.eligible && !a.taken)), [groups, q])
   const go = (n: number) => { setErr(""); setStep(n) }
   const skip = workspacesConfig.allowSkip
-  const goDiscord = () => { try { sessionStorage.setItem(STORE, JSON.stringify({ step: 1, groupId, guildId })) } catch {}; window.location.href = "/api/auth/discord/link?next=wizard" }
+  const goDiscord = () => { try { sessionStorage.setItem(STORE, JSON.stringify({ step: 1, groupId, guildId, roleIds })) } catch {}; window.location.href = "/api/auth/discord/link?next=wizard" }
 
   const create = useCallback(async (withBotCheck: boolean) => {
     if (!group) return
@@ -124,16 +135,16 @@ export function NewWorkspace({ account, discordStatus }: { account: Account; dis
         const fresh = await call<Bot>("GET", `/api/workspaces/bot?guildId=${guildId}`); setBot(fresh)
         if (!fresh.present) throw new Error(`The bot isn't in ${server?.name ?? "that server"} yet. Add it with the button above, then try again.`)
       }
-      await call("POST", "/api/workspaces", { groupId: group.id, guildId: guildId ?? undefined, apiKey: apiKey.trim() || undefined })
+      await call("POST", "/api/workspaces", { groupId: group.id, guildId: guildId ?? undefined, apiKey: apiKey.trim() || undefined, roleIds })
       try { sessionStorage.removeItem(STORE) } catch {}
       router.push("/workspaces?created=1"); router.refresh()
     } catch (e) { setErr(e instanceof Error ? e.message : "Couldn't create the workspace."); setBusy(false) }
-  }, [group, guildId, bot, server, apiKey, router])
+  }, [group, guildId, bot, server, apiKey, roleIds, router])
 
   const checkKey = async () => {
     if (!group) return
     setBusy(true); setErr("")
-    try { await call("POST", "/api/workspaces/verify-key", { groupId: group.id, apiKey: apiKey.trim() }); go(3) }
+    try { await call("POST", "/api/workspaces/verify-key", { groupId: group.id, apiKey: apiKey.trim() }); go(4) }
     catch (e) { setErr(e instanceof Error ? e.message : "Couldn't check that key.") } finally { setBusy(false) }
   }
 
@@ -200,8 +211,34 @@ export function NewWorkspace({ account, discordStatus }: { account: Account; dis
       )}
 
       {step === 2 && (
+        <StepCard title="Choose who can view the portal" desc={`Pick the ranks in ${group?.name ?? "your group"} that should be able to open this workspace's portal. The group owner always can.`}
+          footer={<>{back(1)}{skipBtn(() => { setRoleIds([]); go(3) })}<Button size="lg" disabled={roleIds.length === 0} onClick={() => go(3)}>Continue<ChevronRight aria-hidden /></Button></>}>
+          {roles === null ? <p className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="size-4 animate-spin" />Loading ranks…</p>
+            : roles.length === 0 ? <p className="rounded-2xl border border-dashed px-6 py-10 text-center text-sm text-muted-foreground">This group has no ranks to choose from.</p>
+            : (<>
+              <div className="mb-3 flex items-center justify-between text-[13px] text-muted-foreground">
+                <span>{roleIds.length} of {roles.length} selected</span>
+                <button type="button" onClick={() => setRoleIds(roleIds.length === roles.length ? [] : roles.map(r => r.id))} className="rounded-full px-3 py-1 text-brand transition-colors hover:bg-white/[0.07]">{roleIds.length === roles.length ? "Clear all" : "Select all"}</button>
+              </div>
+              <ul className="space-y-2.5">
+                {roles.map(r => { const on = roleIds.includes(r.id); return (
+                  <li key={r.id}>
+                    <button type="button" role="checkbox" aria-checked={on} onClick={() => toggleRole(r.id)}
+                      className={cn("flex w-full items-center gap-4 rounded-2xl border p-3.5 text-left transition-colors focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none", on ? "border-brand/55 bg-primary/35" : "bg-background/40 hover:border-brand/30 hover:bg-white/[0.03]")}>
+                      <span className={cn("grid size-6 shrink-0 place-items-center rounded-lg border", on && "border-brand bg-brand text-black")}>{on && <Check aria-hidden className="size-3.5" />}</span>
+                      <span className="min-w-0 flex-1"><span className="block truncate text-[15px] font-semibold tracking-[-0.02em]">{r.name}</span>
+                        <span className="text-[13px] text-muted-foreground">Rank {r.rank}{r.rank >= 255 ? " · Owner" : ""} · {r.members.toLocaleString()} member{r.members === 1 ? "" : "s"}</span></span>
+                    </button>
+                  </li>) })}
+              </ul>
+            </>)}
+          {err && <Err text={err} />}
+        </StepCard>
+      )}
+
+      {step === 3 && (
         <StepCard title="Create a Roblox API key" desc="Ocevia uses an Open Cloud API key to manage ranks in your group. It's stored encrypted."
-          footer={<>{back(1)}{skipBtn(() => { setApiKey(""); go(3) })}<Button size="lg" disabled={busy || apiKey.trim().length < 20} onClick={checkKey}>{busy && <Loader2 className="animate-spin" />}Continue<ChevronRight aria-hidden /></Button></>}>
+          footer={<>{back(2)}{skipBtn(() => { setApiKey(""); go(4) })}<Button size="lg" disabled={busy || apiKey.trim().length < 20} onClick={checkKey}>{busy && <Loader2 className="animate-spin" />}Continue<ChevronRight aria-hidden /></Button></>}>
           <ol className="space-y-3.5 text-sm leading-relaxed">
             {[
               <>Open <a href="https://create.roblox.com/dashboard/credentials" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 font-medium text-brand hover:underline">Creator Hub → API Keys<ExternalLink aria-hidden className="size-3" /></a> and click <b>Create API Key</b>.</>,
@@ -220,9 +257,9 @@ export function NewWorkspace({ account, discordStatus }: { account: Account; dis
         </StepCard>
       )}
 
-      {step === 3 && (
+      {step === 4 && (
         <StepCard title="Invite the Ocevia bot" desc={server ? `Add the bot to ${server.name} so it can manage roles and post messages.` : "Add the bot to your Discord server so it can manage roles and post messages."}
-          footer={<>{back(2)}{skipBtn(() => create(false))}<Button size="lg" disabled={busy || !group} onClick={() => create(true)}>{busy && <Loader2 className="animate-spin" />}{server ? "Finish setup" : "Create workspace"}</Button></>}>
+          footer={<>{back(3)}{skipBtn(() => create(false))}<Button size="lg" disabled={busy || !group} onClick={() => create(true)}>{busy && <Loader2 className="animate-spin" />}{server ? "Finish setup" : "Create workspace"}</Button></>}>
           {server ? (
             <div className="flex flex-col items-center gap-3 rounded-2xl border border-dashed px-6 py-10 text-center">
               <GroupTile name={server.name} icon={server.icon} className="size-14 text-xl" />

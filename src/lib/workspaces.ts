@@ -11,6 +11,7 @@ export type Workspace = {
   group: { id: number; name: string; icon?: string; members: number }
   role: { name: string; rank: number }
   discord?: { id: string; name: string; icon?: string }
+  portalRoles?: { id: number; name: string; rank: number }[] // ranks that may open the portal (the owner always can)
   apiKey?: string // sealed
   botVerified: boolean
   plan: string

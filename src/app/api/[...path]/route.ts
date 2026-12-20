@@ -1,5 +1,8 @@
 import { NextResponse } from "next/server"
 
+import * as rLookup from "@/server/api/admin/workspaces/lookup"
+import * as rPlan from "@/server/api/admin/workspaces/plan"
+import * as rRoles from "@/server/api/workspaces/roles"
 import * as r0 from "@/server/api/admin/team/refresh"  // /api/admin/team/refresh
 import * as r1 from "@/server/api/admin/team/lookup"  // /api/admin/team/lookup
 import * as r2 from "@/server/api/auth/discord/link"  // /api/auth/discord/link
@@ -30,6 +33,9 @@ type Mod = Partial<Record<"GET" | "POST" | "PUT" | "DELETE", Handler>>
 
 /** Every API endpoint lives behind this one function (Vercel's Hobby plan allows only 12 in total). */
 const routes: [string[], Mod][] = [
+  [["admin", "workspaces", "plan"], rPlan as unknown as Mod],
+  [["workspaces", "roles"], rRoles as unknown as Mod],
+  [["admin", "workspaces", "lookup"], rLookup as unknown as Mod],
   [["admin", "team", "refresh"], r0 as unknown as Mod],
   [["admin", "team", "lookup"], r1 as unknown as Mod],
   [["auth", "discord", "link"], r2 as unknown as Mod],

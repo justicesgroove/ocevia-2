@@ -1,7 +1,9 @@
 "use client"
 /* eslint-disable @next/next/no-img-element */
 import { useEffect, useMemo, useState, type ReactNode } from "react"
-import { BarChart3, Building2, KeyRound, Loader2, Lock, Search, SearchX, Activity as ActivityIcon } from "lucide-react"
+import { Dialog } from "radix-ui"
+import { BarChart3, Check, X, Building2, KeyRound, Loader2, Lock, Search, SearchX, Activity as ActivityIcon } from "lucide-react"
+import { plans } from "@/config/account"
 import { badges as catalog, teams } from "@/config/team"
 import { icon } from "@/components/icons"
 import { Button } from "@/components/ui/button"
@@ -26,24 +28,96 @@ export function PanelCard({ icon: I, title, desc, children }: { icon: typeof Loc
 const eyebrow = "font-mono text-[11px] font-medium uppercase tracking-[0.16em] text-muted-foreground"
 const empty = "flex flex-col items-center justify-center gap-2 rounded-xl border border-dashed bg-background/40 px-6 py-12 text-center text-sm text-muted-foreground"
 
+type Found = { id: string; name: string; icon?: string; plan: string; status: string; owner: string; members: number; groupId: number; discordServer: string | null; hasKey: boolean; portalRoles: string[]; botVerified: boolean; createdAt: number }
+
 export function LookupPanel() {
   const [id, setId] = useState("")
-  const [state, setState] = useState<"idle" | "bad" | "none">("idle")
-  const submit = (e: React.FormEvent) => { e.preventDefault(); setState(/^\d{6}$/.test(id.trim()) ? "none" : "bad") }
+  const [state, setState] = useState<"idle" | "bad" | "none" | "loading" | "error">("idle")
+  const [ws, setWs] = useState<Found | null>(null)
+  const [err, setErr] = useState("")
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault(); setWs(null); setDone("")
+    if (!/^\d{6}$/.test(id.trim())) return setState("bad")
+    setState("loading")
+    try {
+      const j = await adminApi<{ found: boolean; workspace?: Found }>("GET", `/api/admin/workspaces/lookup?id=${id.trim()}`)
+      if (j.found && j.workspace) { setWs(j.workspace); setState("idle") } else setState("none")
+    } catch (e) { setErr(e instanceof Error ? e.message : "Lookup failed."); setState("error") }
+  }
+  const [open, setOpen] = useState(false)
+  const [pick, setPick] = useState("")
+  const [saving, setSaving] = useState(false)
+  const [planErr, setPlanErr] = useState("")
+  const [done, setDone] = useState("")
+  const openPlan = () => { setPick(ws?.plan ?? ""); setPlanErr(""); setOpen(true) }
+  const savePlan = async () => {
+    if (!ws) return
+    setSaving(true); setPlanErr("")
+    try { const j = await adminApi<{ plan: string }>("POST", "/api/admin/workspaces/plan", { id: ws.id, plan: pick }); setWs({ ...ws, plan: j.plan }); setDone(`${ws.name} is now on ${j.plan}.`); setOpen(false) }
+    catch (e) { setPlanErr(e instanceof Error ? e.message : "Couldn't change the plan.") } finally { setSaving(false) }
+  }
+  const fact = (label: string, value: ReactNode) => (<div><p className="text-xs text-muted-foreground">{label}</p><p className="mt-0.5 break-words text-sm">{value}</p></div>)
   return (
     <PanelCard icon={Building2} title="Workspace Lookup" desc="Look up any workspace by its ID for support purposes.">
       <form onSubmit={submit} className="flex flex-col gap-3 sm:flex-row">
-        <input value={id} onChange={e => { setId(e.target.value.replace(/\D/g, "").slice(0, 6)); setState("idle") }} inputMode="numeric" autoComplete="off" aria-label="Workspace ID" placeholder="Workspace ID (6 digits)…"
+        <input value={id} onChange={e => { setId(e.target.value.replace(/\D/g, "").slice(0, 6)); setState("idle"); setWs(null) }} inputMode="numeric" autoComplete="off" aria-label="Workspace ID" placeholder="Workspace ID (6 digits)…"
           className="h-11 min-w-0 flex-1 rounded-lg border bg-background px-3.5 text-sm outline-none transition-colors placeholder:text-muted-foreground/60 focus-visible:border-brand/50 focus-visible:ring-[3px] focus-visible:ring-ring/30" />
-        <Button type="submit" className="h-11 sm:px-7"><Search aria-hidden />Search</Button>
+        <Button type="submit" className="h-11 sm:px-7" disabled={state === "loading"}>{state === "loading" ? <Loader2 className="animate-spin" /> : <Search aria-hidden />}Search</Button>
       </form>
       {state === "bad" && <p role="alert" className="mt-3 text-[13px] text-[#f6a9b8]">Workspace IDs are exactly 6 digits.</p>}
+      {state === "error" && <p role="alert" className="mt-3 text-[13px] text-[#f6a9b8]">{err}</p>}
       {state === "none" && (
-        <div className={cn(empty, "mt-5")}>
-          <SearchX aria-hidden className="size-6" /><p className="font-semibold text-foreground">No workspace found</p>
-          <p className="max-w-sm">Workspaces haven&apos;t launched yet, so there&apos;s nothing to look up. Results will appear here once they do.</p>
+        <div className={cn(empty, "mt-5")}><SearchX aria-hidden className="size-6" /><p className="font-semibold text-foreground">No workspace found</p><p>There&apos;s no workspace with that ID.</p></div>
+      )}
+      {ws && (
+        <div className="mt-5 rounded-xl border bg-background/60 p-5">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex min-w-0 items-center gap-3">
+              {ws.icon ? <img src={ws.icon} alt="" className="size-10 rounded-lg object-cover" /> : <span aria-hidden className="grid size-10 place-items-center rounded-lg border bg-muted font-bold text-muted-foreground">{ws.name.slice(0, 1).toUpperCase()}</span>}
+              <h3 className="truncate text-lg font-medium tracking-[-0.02em]">{ws.name}</h3>
+            </div>
+            <div className="flex gap-2 text-xs"><span className="rounded-full border px-2.5 py-1 text-muted-foreground">{ws.status}</span><span className="rounded-full border border-brand/30 bg-primary/40 px-2.5 py-1 text-brand">{ws.plan}</span></div>
+          </div>
+          <div className="mt-5 grid gap-x-6 gap-y-4 sm:grid-cols-2 lg:grid-cols-3">
+            {fact("Owner (Roblox)", ws.owner)}
+            {fact("Discord server", ws.discordServer ?? "Not set")}
+            {fact("Member count", ws.members.toLocaleString())}
+            {fact("Created", fmtTime(ws.createdAt))}
+            {fact("Roblox group ID", <span className="font-mono">{ws.groupId}</span>)}
+            {fact("Portal ranks", ws.portalRoles.length ? ws.portalRoles.join(", ") : "Owner only")}
+            {fact("Setup", `${ws.hasKey ? "API key saved" : "No API key"} · ${ws.botVerified ? "Bot in server" : "Bot not confirmed"}`)}
+          </div>
+          <div className="mt-5 flex items-center justify-between gap-3 border-t pt-4">
+            <p role="status" className="text-[13px] text-brand">{done}</p>
+            <Button onClick={openPlan}>Upgrade Plan</Button>
+          </div>
         </div>
       )}
+      <Dialog.Root open={open} onOpenChange={setOpen}>
+        <Dialog.Portal>
+          <Dialog.Overlay className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm" />
+          <Dialog.Content className="fixed left-1/2 top-1/2 z-50 w-[calc(100vw-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 rounded-2xl border bg-popover p-6 shadow-[0_30px_80px_-20px_#000] outline-none">
+            <div className="flex items-start justify-between gap-4">
+              <div><Dialog.Title className="text-lg font-medium tracking-[-0.02em]">Change plan</Dialog.Title>
+                <Dialog.Description className="mt-1 text-sm text-muted-foreground">Choose the plan for {ws?.name}. It takes effect right away.</Dialog.Description></div>
+              <Dialog.Close aria-label="Close" className="grid size-8 shrink-0 place-items-center rounded-full text-muted-foreground hover:bg-white/[0.07] hover:text-foreground"><X aria-hidden className="size-4" /></Dialog.Close>
+            </div>
+            <div role="radiogroup" aria-label="Plan" className="mt-5 space-y-2.5">
+              {plans.map(p => { const on = pick === p.id; return (
+                <button key={p.id} type="button" role="radio" aria-checked={on} onClick={() => setPick(p.id)}
+                  className={cn("flex w-full items-center gap-3.5 rounded-xl border p-4 text-left transition-colors focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none", on ? "border-brand/55 bg-primary/35" : "hover:border-brand/30 hover:bg-white/[0.03]")}>
+                  <span className={cn("grid size-5 shrink-0 place-items-center rounded-full border", on && "border-brand bg-brand text-black")}>{on && <Check aria-hidden className="size-3" />}</span>
+                  <span className="min-w-0 flex-1"><span className="block text-[15px] font-medium">{p.label}</span><span className="text-[13px] text-muted-foreground">{p.note}{ws?.plan === p.id ? " · current plan" : ""}</span></span>
+                </button>) })}
+            </div>
+            {planErr && <p role="alert" className="mt-3 text-[13px] text-[#f6a9b8]">{planErr}</p>}
+            <div className="mt-6 flex justify-end gap-2">
+              <Dialog.Close asChild><Button variant="ghost" disabled={saving}>Cancel</Button></Dialog.Close>
+              <Button onClick={savePlan} disabled={saving || !pick || pick === ws?.plan}>{saving && <Loader2 className="animate-spin" />}Change plan</Button>
+            </div>
+          </Dialog.Content>
+        </Dialog.Portal>
+      </Dialog.Root>
     </PanelCard>
   )
 }

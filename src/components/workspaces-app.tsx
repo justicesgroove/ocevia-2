@@ -4,7 +4,7 @@ import { useEffect, useState } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { AlertCircle, Check, CheckCircle2, ChevronRight, FolderPlus, Layers, Plus, ShieldCheck, Sparkles, Trash2, Waves, LogOut } from "lucide-react"
-import { workspacesConfig, workspacesCopy as copy } from "@/config/account"
+import { plans, workspacesConfig, workspacesCopy as copy } from "@/config/account"
 import { DiscordIcon } from "@/components/brand-icons"
 import { RobloxAvatar, WorkspaceShell, signOutAndGoHome } from "@/components/workspace-shell"
 import { cn } from "@/lib/utils"
@@ -76,6 +76,8 @@ export function WorkspacesApp({ account, discordStatus, age, workspaces: initial
   const [notice] = useState(discordStatus ? notices[discordStatus] ?? null : null)
   const [today, setToday] = useState("")
   const workspaces = initial
+  const order = plans.map(p => p.id as string)
+  const bestPlan = workspaces.reduce((best, w) => (order.indexOf(w.plan) > order.indexOf(best) ? w.plan : best), copy.plan)
   const full = workspaces.length >= workspacesConfig.maxPerPerson
 
   useEffect(() => {
@@ -108,7 +110,7 @@ export function WorkspacesApp({ account, discordStatus, age, workspaces: initial
       <section aria-label="Account overview" className="mt-4 grid grid-cols-2 gap-4 lg:grid-cols-4">
         <Stat icon={Layers} label="Account age" value={age} />
         <Stat icon={Waves} label="Workspaces" value={String(workspaces.length)} />
-        <Stat icon={Sparkles} label="Plan" value={copy.plan} />
+        <Stat icon={Sparkles} label="Plan" value={bestPlan} />
         <Stat icon={DiscordIcon as typeof Layers} label="Discord linked" value={d ? "Yes" : "No"} href={d ? undefined : "/api/auth/discord/link"} hint={d ? `@${d.username}` : "Click to connect"} />
       </section>
 

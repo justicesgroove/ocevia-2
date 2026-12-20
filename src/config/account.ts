@@ -33,3 +33,10 @@ export const workspacesCopy = {
   emptyTitle: "No workspaces yet",
   emptyText: "When you create or join a workspace, it will show up here.",
 }
+
+/** Plans an admin can move a workspace to. */
+export const plans = [
+  { id: "Shore", label: "Shore", note: "Free" },
+  { id: "Harbor", label: "Harbor", note: "Paid plan" },
+  { id: "Open Sea", label: "Open Sea", note: "Top plan" },
+] as const
