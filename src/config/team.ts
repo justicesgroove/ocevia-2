@@ -10,7 +10,7 @@ export const badges: { id: string; label: string; icon: string; tone: string }[]
   { id: "DT", label: "Directory Team", icon: "crown", tone: "#a1bcff" },
   { id: "C", label: "Contractor", icon: "code", tone: "#ff8e8e" },
   { id: "MT", label: "Management Team", icon: "briefcase", tone: "#ffbb9c" },
-  { id: "M", label: "Moderation", icon: "shield", tone: "#c87fff" },
+  { id: "M", label: "Moderation", icon: "shield", tone: "#ff7fce" },
   { id: "S", label: "Support", icon: "lifebuoy", tone: "#a4ff9f" },
   { id: "R", label: "Relations", icon: "handshake", tone: "#c8a0ff" },
   { id: "T", label: "Product Tester", icon: "sparkles", tone: "#d9c27a" },
