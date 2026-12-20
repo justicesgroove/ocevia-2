@@ -1,15 +1,10 @@
 /* eslint-disable @next/next/no-img-element */
-import { unstable_cache } from "next/cache"
 import { Megaphone } from "lucide-react"
-import { listAnnouncements } from "@/lib/store"
-import { freshActors } from "@/lib/live-profiles"
-
-// Refreshes within a minute on its own, and instantly when an admin posts or removes one.
-const load = unstable_cache(async () => { try { return await freshActors(await listAnnouncements()) } catch { return [] } }, ["announcements"], { tags: ["announcements"], revalidate: 60 })
+import { loadAnnouncements } from "@/lib/announcements-live"
 
 /** Shown above the nav on every page until an admin removes it. */
 export async function AnnouncementBar() {
-  const list = await load()
+  const list = await loadAnnouncements()
   if (!list.length) return null
   return (
     <div role="region" aria-label="Announcements" className="relative z-50 border-b border-brand/20 bg-primary/55">

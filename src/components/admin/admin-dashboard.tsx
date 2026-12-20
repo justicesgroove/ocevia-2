@@ -2,13 +2,14 @@
 /* eslint-disable @next/next/no-img-element */
 import { useCallback, useEffect, useMemo, useState } from "react"
 import Link from "next/link"
-import { AlertCircle, ArrowDown, ArrowUp, Check, CheckCircle2, ExternalLink, Loader2, Pencil, Plus, RefreshCw, Trash2, UserPlus, Users, XCircle, Plug, LogOut, Megaphone, ScrollText, Building2, BarChart3, Activity, KeyRound } from "lucide-react"
+import { AlertCircle, Bell, ArrowDown, ArrowUp, Check, CheckCircle2, ExternalLink, Loader2, Pencil, Plus, RefreshCw, Trash2, UserPlus, Users, XCircle, Plug, LogOut, Megaphone, ScrollText, Building2, BarChart3, Activity, KeyRound } from "lucide-react"
 import { badges as catalog, limits, teams } from "@/config/team"
 import { icon } from "@/components/icons"
 import { Avatar, Badges } from "@/components/team-card"
 import { DiscordIcon, RobloxIcon } from "@/components/brand-icons"
 import { Button } from "@/components/ui/button"
 import { ActivityPanel, LookupPanel, SecurityPanel, ToolsPanel } from "@/components/admin/panels"
+import { NotificationsPanel } from "@/components/admin/notifications-panel"
 import { AnnouncementsPanel } from "@/components/admin/announcements-panel"
 import { LogbookPanel } from "@/components/admin/logbook-panel"
 import { adminApi } from "@/components/admin/shared"
@@ -22,9 +23,9 @@ type Check = { id: string; label: string; ok: boolean; detail: string }
 type Form = { id?: string; discord: string; roblox: string; team: TeamId; description: string; badges: string[] }
 const blank: Form = { discord: "", roblox: "", team: "crew", description: "", badges: [] }
 
-type Tab = "staff" | "announcements" | "lookup" | "tools" | "activity" | "security" | "logbook" | "connections"
+type Tab = "staff" | "announcements" | "notifications" | "lookup" | "tools" | "activity" | "security" | "logbook" | "connections"
 const tabs: readonly (readonly [Tab, string, typeof Users])[] = [
-  ["staff", "Team Management", Users], ["announcements", "Announcements", Megaphone], ["lookup", "Workspace Lookup", Building2], ["tools", "Tools", BarChart3],
+  ["staff", "Team Management", Users], ["announcements", "Announcements", Megaphone], ["notifications", "Notifications", Bell], ["lookup", "Workspace Lookup", Building2], ["tools", "Tools", BarChart3],
   ["activity", "My Activity", Activity], ["security", "Security", KeyRound], ["logbook", "Logbook", ScrollText], ["connections", "Connections", Plug],
 ]
 
@@ -97,7 +98,7 @@ export function AdminDashboard({ session, initial, storage, storageError }: { se
           </p>
         )}
 
-        {tab === "announcements" ? <AnnouncementsPanel session={session} /> : tab === "lookup" ? <LookupPanel /> : tab === "tools" ? <ToolsPanel members={members} /> : tab === "activity" ? <ActivityPanel session={session} /> : tab === "security" ? <SecurityPanel /> : tab === "logbook" ? <LogbookPanel /> : tab === "staff" ? (
+        {tab === "announcements" ? <AnnouncementsPanel session={session} /> : tab === "notifications" ? <NotificationsPanel /> : tab === "lookup" ? <LookupPanel /> : tab === "tools" ? <ToolsPanel members={members} /> : tab === "activity" ? <ActivityPanel session={session} /> : tab === "security" ? <SecurityPanel /> : tab === "logbook" ? <LogbookPanel /> : tab === "staff" ? (
           <div className="mt-6">
             {storage === "none" && (
               <p className="mb-5 rounded-lg border border-[#e7c76a]/30 bg-[#e7c76a]/10 px-4 py-3 text-sm text-[#ecd58f]">Team storage isn&apos;t connected, so changes can&apos;t be saved yet. Open the Connections tab to finish setup.</p>

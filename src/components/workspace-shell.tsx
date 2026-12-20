@@ -3,9 +3,10 @@
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { DropdownMenu } from "radix-ui"
-import { Bell, CheckCircle2, ChevronDown, LogOut, Unlink } from "lucide-react"
+import { CheckCircle2, ChevronDown, LogOut, Unlink } from "lucide-react"
 import { site } from "@/config/site"
 import { DiscordIcon } from "@/components/brand-icons"
+import { NotificationBell } from "@/components/notification-bell"
 import { cn } from "@/lib/utils"
 import type { Account } from "@/lib/user-session"
 
@@ -31,12 +32,7 @@ export function WorkspaceShell({ account, children }: { account: Account; childr
         <div className="mx-auto flex h-16 max-w-[68rem] items-center gap-3 px-4 sm:px-6">
           <Link href="/" className="flex items-center gap-2.5 text-[15px] font-semibold"><img src={site.logo} alt="" className="size-9 rounded-full" />{site.name}</Link>
           <div className="ml-auto flex items-center gap-2">
-            <DropdownMenu.Root>
-              <DropdownMenu.Trigger aria-label="Notifications" className="grid size-10 place-items-center rounded-full border bg-surface/70 text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50"><Bell aria-hidden className="size-[18px]" /></DropdownMenu.Trigger>
-              <DropdownMenu.Portal><DropdownMenu.Content align="end" sideOffset={10} className="z-50 w-72 rounded-3xl border bg-popover p-4 text-sm shadow-[0_20px_60px_-20px_#000]">
-                <p className="font-semibold">Notifications</p><p className="mt-1 text-muted-foreground">You&apos;re all caught up.</p>
-              </DropdownMenu.Content></DropdownMenu.Portal>
-            </DropdownMenu.Root>
+            <NotificationBell />
 
             <DropdownMenu.Root>
               <DropdownMenu.Trigger aria-label="Account menu" className="flex h-10 items-center gap-2.5 rounded-full border bg-surface/70 pl-1.5 pr-3.5 text-sm outline-none transition-colors hover:border-brand/40 focus-visible:ring-[3px] focus-visible:ring-ring/50 data-[state=open]:border-brand/50">

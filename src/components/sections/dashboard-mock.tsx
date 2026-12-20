@@ -1,14 +1,16 @@
 /* eslint-disable @next/next/no-img-element */
 import { Activity, CheckCircle2, Clock, Lock, Megaphone, MessageSquare, Shield, Users } from "lucide-react"
 import { site } from "@/config/site"
+import { loadAnnouncements } from "@/lib/announcements-live"
 
 const nav = [[Activity, "Overview"], [Shield, "Rank management"], [Lock, "Applications"], [MessageSquare, "Announcements"]] as const
 const stats = [["Status", "Online", CheckCircle2, true], ["Workspaces", "2", Users, false], ["Uptime", "99.9%", Clock, false]] as const
 
-/** Decorative preview of the Ocevia dashboard. All figures are placeholders. */
-export function DashboardMock() {
+/** Preview of the Ocevia dashboard. The stat figures are placeholders; the announcements box shows the real ones. */
+export async function DashboardMock() {
+  const posted = (await loadAnnouncements()).slice(0, 5)
   return (
-    <div aria-hidden className="overflow-hidden rounded-[1.75rem] border border-white/10 bg-[#0b0b0d] text-left shadow-[0_0_180px_-60px_var(--glow)]">
+    <div className="overflow-hidden rounded-[1.75rem] border border-white/10 bg-[#0b0b0d] text-left shadow-[0_0_180px_-60px_var(--glow)]">
       <div className="flex h-14 items-center justify-between border-b border-white/[.07] px-6">
         <div className="flex gap-2"><i className="size-3 rounded-full bg-[#c4545b]/80" /><i className="size-3 rounded-full bg-[#c9a24e]/80" /><i className="size-3 rounded-full bg-brand/80" /></div>
         <span className="text-[15px] font-bold tracking-tight">ocevia</span>
@@ -39,11 +41,25 @@ export function DashboardMock() {
               <div><p className="font-bold tracking-tight">Announcements</p><p className="mt-0.5 text-[13px] text-muted-foreground">Latest announcements posted from our team will appear here.</p></div>
               <span className="shrink-0 rounded-full border border-brand/30 bg-brand/10 px-3 py-1 text-xs font-medium text-brand">Live</span>
             </div>
-            <div className="mt-5 grid place-items-center rounded-2xl border border-dashed border-white/10 bg-black/40 px-6 py-12 text-center">
-              <Megaphone className="size-9 text-muted-foreground/70" strokeWidth={1.4} />
-              <p className="mt-4 text-lg font-semibold tracking-tight text-foreground/85">No announcements yet</p>
-              <p className="mt-1 text-sm text-muted-foreground">Announcements posted from our team will appear here.</p>
-            </div>
+            {posted.length ? (
+              <ul className="mt-5 space-y-2.5">
+                {posted.map(a => (
+                  <li key={a.id} className="flex items-start gap-3.5 rounded-2xl border border-white/[.08] bg-black/40 p-4">
+                    {a.author.avatar ? <img src={a.author.avatar} alt="" className="size-9 shrink-0 rounded-full object-cover" /> : <span className="grid size-9 shrink-0 place-items-center rounded-full bg-white/[.07]"><Megaphone className="size-4 text-brand" /></span>}
+                    <div className="min-w-0 flex-1">
+                      <p className="flex items-baseline justify-between gap-3 text-sm"><span className="truncate font-semibold">{a.author.name}</span><time dateTime={new Date(a.createdAt).toISOString()} className="shrink-0 text-xs text-muted-foreground">{new Date(a.createdAt).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" })}</time></p>
+                      <p className="mt-1 break-words text-[14px] leading-relaxed text-foreground/80">{a.message}</p>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <div className="mt-5 grid place-items-center rounded-2xl border border-dashed border-white/10 bg-black/40 px-6 py-12 text-center">
+                <Megaphone className="size-9 text-muted-foreground/70" strokeWidth={1.4} />
+                <p className="mt-4 text-lg font-semibold tracking-tight text-foreground/85">No announcements yet</p>
+                <p className="mt-1 text-sm text-muted-foreground">Announcements posted from our team will appear here.</p>
+              </div>
+            )}
           </div>
         </div>
       </div>
