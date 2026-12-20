@@ -1,3 +1,4 @@
+import { revalidatePath, revalidateTag } from "next/cache"
 import { randomInt } from "crypto"
 import { workspacesConfig } from "@/config/account"
 import { docAll, docDel, docGet, docSet } from "./store"
@@ -28,7 +29,9 @@ export const toView = (w: Workspace): WorkspaceView => {
 export const listWorkspaces = async (ownerId: number) =>
   (await docAll<Workspace>(NS)).filter(w => w.ownerRobloxId === ownerId).sort((a, b) => a.createdAt - b.createdAt)
 export const getWorkspace = (id: string) => docGet<Workspace>(NS, id)
-export const deleteWorkspace = (id: string) => docDel(NS, id)
+/** The home page shows how many workspaces exist, so it is refreshed whenever the number changes. */
+const countChanged = () => { try { revalidateTag("workspace-count"); revalidatePath("/") } catch {} }
+export const deleteWorkspace = async (id: string) => { await docDel(NS, id); countChanged() }
 export const groupsTaken = async () => new Set((await docAll<Workspace>(NS)).map(w => w.group.id))
 
 export async function saveWorkspace(w: Omit<Workspace, "id" | "createdAt" | "plan">) {
@@ -37,6 +40,7 @@ export async function saveWorkspace(w: Omit<Workspace, "id" | "createdAt" | "pla
   do { id = String(randomInt(100000, 1000000)) } while (ids.has(id))
   const ws: Workspace = { ...w, id, plan: workspacesConfig.plan, createdAt: Date.now() }
   await docSet(NS, id, ws)
+  countChanged()
   return ws
 }
 

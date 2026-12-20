@@ -1,14 +1,22 @@
 /* eslint-disable @next/next/no-img-element */
-import { Activity, CheckCircle2, Clock, Lock, Megaphone, MessageSquare, Shield, Users } from "lucide-react"
+import { Activity, CheckCircle2, CircleOff, Clock, Lock, Megaphone, MessageSquare, Shield, Users } from "lucide-react"
 import { site } from "@/config/site"
+import { platformStatus } from "@/config/platform"
 import { loadAnnouncements } from "@/lib/announcements-live"
+import { workspaceCount } from "@/lib/platform-stats"
 
 const nav = [[Activity, "Overview"], [Shield, "Rank management"], [Lock, "Applications"], [MessageSquare, "Announcements"]] as const
-const stats = [["Status", "Online", CheckCircle2, true], ["Workspaces", "2", Users, false], ["Uptime", "99.9%", Clock, false]] as const
 
-/** Preview of the Ocevia dashboard. The stat figures are placeholders; the announcements box shows the real ones. */
+/** Preview of the Ocevia dashboard. Status and uptime come from config/platform.ts, workspaces and announcements are live. */
 export async function DashboardMock() {
-  const posted = (await loadAnnouncements()).slice(0, 5)
+  const [all, count] = await Promise.all([loadAnnouncements(), workspaceCount()])
+  const posted = all.slice(0, 5)
+  const online = platformStatus.bot.toLowerCase() === "online"
+  const stats = [
+    ["Status", platformStatus.bot, online ? CheckCircle2 : CircleOff, online],
+    ["Workspaces", count === null ? "—" : count.toLocaleString("en-US"), Users, false],
+    ["Uptime", platformStatus.uptime, Clock, false],
+  ] as const
   return (
     <div className="overflow-hidden rounded-[1.75rem] border border-white/10 bg-[#0b0b0d] text-left shadow-[0_0_180px_-60px_var(--glow)]">
       <div className="flex h-14 items-center justify-between border-b border-white/[.07] px-6">
