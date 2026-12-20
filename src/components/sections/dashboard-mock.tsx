@@ -3,7 +3,7 @@ import { Activity, CheckCircle2, Clock, Lock, Megaphone, MessageSquare, Shield, 
 import { site } from "@/config/site"
 
 const nav = [[Activity, "Overview"], [Shield, "Rank management"], [Lock, "Applications"], [MessageSquare, "Announcements"]] as const
-const stats = [["Status", "Online", CheckCircle2, true], ["Workspaces", "2", Users, false], ["Uptime", "99.9%", Clock, false]] as const
+const stats = [["Status", "Offline", CheckCircle2, true], ["Workspaces", "0", Users, false], ["Uptime", "Unknown", Clock, false]] as const
 
 /** Decorative preview of the Ocevia dashboard. All figures are placeholders. */
 export function DashboardMock() {
