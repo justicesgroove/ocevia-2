@@ -12,7 +12,6 @@ export async function GET(req: Request) {
   const wizard = new URL(req.url).searchParams.get("next") === "wizard"
   if (!(await getUserSession())) return NextResponse.redirect(`${base}/login`)
   if (!loginConfigured()) return NextResponse.redirect(`${base}${wizard ? "/workspaces/new" : "/workspaces"}?discord=config`)
-  if (new URL(base).host !== (req.headers.get("host") ?? new URL(req.url).host)) return NextResponse.redirect(`${base}/api/auth/discord/link${wizard ? "?next=wizard" : ""}`)
   const state = `link.${wizard ? "w." : ""}${randomBytes(24).toString("hex")}`
   const res = NextResponse.redirect(authorizeUrl(redirectUri(req), state, "identify guilds", "consent"))
   res.cookies.set(STATE_COOKIE, state, { httpOnly: true, secure: isProd, sameSite: "lax", path: "/api/auth/discord", maxAge: 600 })
